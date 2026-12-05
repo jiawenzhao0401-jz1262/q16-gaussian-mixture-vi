@@ -1,256 +1,499 @@
+
+---
+title: "Optimization Guarantees for Joint Mean–Variance Updates in Isotropic Gaussian-Mixture Variational Inference"
+---
+
+<!-- MathJax: render LaTeX equations on GitHub Pages -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
 # Optimization Guarantees for Joint Mean–Variance Updates in Isotropic Gaussian-Mixture Variational Inference
 
 **STAT 588: Data Mining | Fall 2026**
 
-*Research Question Q16 — Bayesian Learning*
+**Research project: Question 16**
 
 ---
 
-## Abstract
+## 1. Project Overview
 
-Variational inference (VI) is a widely used approach for approximating complex probability distributions through optimization. Gaussian mixture models offer a flexible variational family that can represent multimodal distributions while maintaining computational tractability.
+Variational inference (VI) is a widely used approach to approximate complex probability distributions, particularly posterior distributions in Bayesian statistics. Gaussian-mixture variational families offer greater flexibility than a single Gaussian because they can represent multimodal distributions. However, optimizing a Gaussian mixture introduces additional challenges: the component means and variances interact through the mixture distribution, and the optimization problem is generally nonconvex.
 
-Recent work has proposed optimization schemes that jointly update the component means and variances of isotropic Gaussian mixtures. Although these methods demonstrate promising empirical performance, their theoretical optimization guarantees remain insufficiently understood, particularly when gradients are estimated using Monte Carlo sampling.
+This project studies the theoretical properties of optimization algorithms for variational inference using mixtures of isotropic Gaussian distributions. In particular, we focus on algorithms that jointly update component means and component variances using gradient-based methods and geometry-informed variance updates.
 
-This project investigates whether such stochastic joint updates can be guaranteed to remain stable and achieve approximate stationarity with high probability over a finite optimization horizon. We focus on two variance-update schemes: isotropic Bures–Wasserstein (IBW) updates and entropic mirror descent (MD).
+The central question is whether these joint updates admit meaningful optimization guarantees when gradients are estimated using Monte Carlo samples.
 
-Our central challenge is to understand the interaction between stochastic gradient noise, component-specific variance dynamics, and the nonconvex mixture objective.
+### Project objectives
 
-## 1. Background and Motivation
+The project is organized around three broad objectives:
 
-### 1.1 Variational Inference
+1. Review the original isotropic Gaussian-mixture variational inference framework and explain its motivation, algorithms, and existing theoretical results.
+2. Formulate the theoretical question concerning the stability and convergence behavior of joint mean–variance updates.
+3. Investigate whether finite-horizon optimization guarantees can be established for the stochastic algorithms.
 
-Variational inference approximates a target probability distribution with a more tractable distribution selected from a parameterized family.
+**Project scope and division of work:** This website first documents the original paper, research motivation, problem formulation, and related theoretical literature. The subsequent mathematical proofs, derivations, Python implementation, and computational experiments are separate contributions being undertaken by other members of the project team. Those sections will be added as the corresponding work is completed.
 
-Let the target distribution be
+---
 
-\[
-\pi(x) \propto \exp(-V(x)),
-\]
+## 2. Background and Motivation
 
-where \(V(x)\) is a potential function.
+### 2.1 Variational inference
 
-The goal is to find a variational distribution \(q_\phi\) that minimizes the Kullback–Leibler (KL) divergence:
+Suppose the target posterior distribution is $\pi(x)$, where $x\in\mathbb{R}^d$. In many Bayesian inference problems, the posterior density is known only up to a normalizing constant:
 
-\[
-\min_\phi D_{\mathrm{KL}}(q_\phi\|\pi).
-\]
+$$
+\pi(x)\propto \exp(-V(x)).
+$$
 
-This transforms approximate Bayesian inference into an optimization problem.
+Directly sampling from or computing expectations under this distribution may be difficult. Variational inference addresses this problem by selecting a tractable family of distributions and finding the member that best approximates the target.
 
-### 1.2 Isotropic Gaussian Mixtures
+A common formulation minimizes the reverse Kullback–Leibler (KL) divergence:
 
-Instead of approximating the target with a single Gaussian, we consider an equally weighted mixture of isotropic Gaussian components:
+$$
+\min_{q\in\mathcal{Q}}
+D_{\mathrm{KL}}(q\|\pi),
+$$
 
-\[
-q_\phi(x)=\frac{1}{N}\sum_{j=1}^{N}
+where
+
+$$
+D_{\mathrm{KL}}(q\|\pi)
+=
+\int q(x)\log\frac{q(x)}{\pi(x)}\,dx.
+$$
+
+Here, $\mathcal{Q}$ denotes a chosen variational family.
+
+Unlike Markov chain Monte Carlo (MCMC), which constructs a sampling procedure to approximate the target distribution, variational inference turns the approximation problem into an optimization problem over the parameters of a tractable distribution. This can make VI computationally attractive, although the quality of the approximation depends on the expressiveness of the chosen variational family.
+
+### 2.2 Why use Gaussian mixtures?
+
+A single Gaussian distribution is often too restrictive for approximating a complex posterior. In particular, it cannot adequately represent multiple separated modes.
+
+A Gaussian mixture provides a more flexible approximation:
+
+$$
+q(x)=\sum_{j=1}^{N}w_j
+\mathcal{N}(x\mid m_j,\Sigma_j),
+$$
+
+where $w_j$ are mixture weights, $m_j$ are component means, and $\Sigma_j$ are component covariance matrices.
+
+Different components can represent different regions or modes of the target distribution. This makes Gaussian mixtures attractive for approximating multimodal posterior distributions.
+
+However, allowing every component to have a full covariance matrix can be computationally expensive. A full covariance matrix in $d$ dimensions has $O(d^2)$ entries, compared with only $O(d)$ entries for a mean vector.
+
+### 2.3 Why isotropic Gaussian mixtures?
+
+The original paper studies a more computationally efficient variational family: mixtures of isotropic Gaussian distributions with uniform weights.
+
+The variational distribution is
+
+$$
+q_{\phi}(x)
+=
+\frac{1}{N}
+\sum_{j=1}^{N}
 \mathcal{N}(x\mid m_j,\epsilon_j I_d),
-\]
+$$
 
 where:
 
-- \(N\) is the number of mixture components;
-- \(m_j\in\mathbb{R}^d\) is the mean of component \(j\);
-- \(\epsilon_j>0\) is its scalar variance;
-- \(I_d\) is the \(d\)-dimensional identity matrix.
+- $N$ is the number of mixture components;
+- $m_j\in\mathbb{R}^d$ is the mean of component $j$;
+- $\epsilon_j>0$ is its scalar variance;
+- $I_d$ is the $d$-dimensional identity matrix;
+- $\phi=(m_1,\ldots,m_N,\epsilon_1,\ldots,\epsilon_N)$ denotes all variational parameters.
 
-Each component has an isotropic covariance matrix, meaning that its variance is shared across all coordinates. Different components can nevertheless have different means and variances.
+Each component has a spherical covariance matrix, $\epsilon_j I_d$. The variance is shared across the coordinates within a component, but different components may have different variances.
 
-This representation provides a compromise between the flexibility of Gaussian mixtures and the computational efficiency of isotropic covariance structures.
+This restriction reduces the number of covariance parameters substantially. The overall parameter complexity scales as $O(N(d+1))$, rather than $O(Nd^2)$ for full covariance matrices.
 
-### 1.3 Joint Mean–Variance Optimization
+The isotropic mixture therefore offers a compromise between:
 
-The optimization problem involves updating two types of parameters:
+- **Expressiveness:** multiple components can represent multimodal distributions.
+- **Computational efficiency:** isotropic covariance matrices require fewer parameters and less memory.
+- **Optimization structure:** the component means and scalar variances can be updated using specialized optimization geometries.
 
-1. Component means, which determine the locations of the Gaussian components.
-2. Component variances, which determine their spatial spread.
-
-The original paper proposes two approaches for updating the variances while jointly optimizing the means:
-
-- Isotropic Bures–Wasserstein (IBW) updates.
-- Entropic mirror descent (MD) updates.
-
-These methods use different geometries for variance optimization and are designed to preserve nonnegative or positive variances.
-
-However, preserving positivity at an individual update does not automatically establish long-term stability or convergence.
-
-## 2. The Research Problem
-
-Our project focuses on a specific theoretical question:
-
-**Can we establish finite-horizon, high-probability optimization guarantees for stochastic joint mean–variance updates in isotropic Gaussian-mixture variational inference?**
-
-More specifically, consider the algorithms using Monte Carlo gradient estimates, a fixed batch size, and a constant step size.
-
-We want to determine whether, for a suitable step size and a finite number of iterations chosen before sampling, the following properties can hold with arbitrarily high probability:
-
-- **Bounded means:** The component means remain within a deterministic bounded region.
-- **Variance stability:** Every component variance stays bounded away from zero and infinity.
-- **Approximate stationarity:** The average joint stationarity residual over the optimization trajectory becomes smaller than a prescribed accuracy.
-
-The stationarity criterion is based on the joint parameter gradient:
-
-\[
-\|\nabla_\phi F(\phi_t)\|^2,
-\]
-
-where \(F(\phi)=D_{\mathrm{KL}}(q_\phi\|\pi)\).
-
-Importantly, stationarity does not imply global optimality. Our objective is to establish optimization guarantees for the iterates, not necessarily to identify a global minimizer.
-
-We focus on finite-horizon guarantees rather than requiring stability uniformly over an infinite number of iterations.
-
-## 3. Why Is This Problem Difficult?
-
-Several interacting challenges make this problem theoretically nontrivial.
-
-### 3.1 Interactions Between Mixture Components
-
-Unlike independent Gaussian optimization problems, the mixture objective couples all components through the mixture density.
-
-Changing one component can affect the gradients associated with every other component.
-
-Consequently, results established for a single Gaussian cannot be directly transferred to the mixture setting.
-
-### 3.2 Stochastic Gradient Noise
-
-The parameter gradients are expectations that are approximated using Monte Carlo samples.
-
-Although the resulting estimators are conditionally unbiased under suitable integrability conditions, unbiasedness alone does not guarantee stable optimization.
-
-Random fluctuations can potentially push the iterates into regions where the gradients become poorly behaved.
-
-### 3.3 Variance Collapse and Explosion
-
-The variance parameters must remain strictly positive and finite.
-
-The two update schemes have different stability properties:
-
-- The IBW update uses a squared multiplicative factor. It preserves nonnegativity, but the updated variance can equal zero.
-- The MD update uses an exponential multiplicative factor and remains positive for finite gradient estimates. However, positivity does not guarantee that the variance stays bounded away from zero or infinity.
-
-Therefore, establishing variance stability requires more than checking whether each update preserves positivity.
-
-### 3.4 Nonconvexity of the Mixture Objective
-
-The KL objective is generally nonconvex with respect to the mixture parameters.
-
-Standard convex optimization arguments therefore cannot be applied directly. A more appropriate target is a bound on the average squared gradient norm.
-
-## 4. What Is Already Known?
-
-Several existing studies provide important theoretical foundations, but none directly resolves our full problem.
-
-### 4.1 Continuous-Time Guarantees for a Single Gaussian
-
-Petit-Talamon et al. (2025) study variational inference with mixtures of isotropic Gaussians.
-
-For a single isotropic Gaussian under a strongly convex target potential, they establish existence of the continuous-time Bures–Wasserstein flow and exponential decrease of the KL objective.
-
-However, this result does not cover interacting mixture components, discrete-time updates, or Monte Carlo gradient noise.
-
-### 4.2 Fixed-Variance Gaussian Mixtures
-
-Huix et al. (2024) establish theoretical guarantees for variational inference using Gaussian mixtures with a common fixed variance.
-
-Under smoothness assumptions and a bound on the second moments of the iterates, they derive a descent inequality and an averaged gradient bound.
-
-However, the variance is not optimized, gradients are exact, and the boundedness condition is assumed rather than established for the stochastic joint updates considered here.
-
-### 4.3 Related Wasserstein Optimization Methods
-
-Other recent work studies Gaussian interacting particles and connections between parametric optimization and Wasserstein gradient flows.
-
-These results provide useful mathematical perspectives, but they do not establish finite-batch high-probability guarantees for the explicit stochastic recursions in our problem.
-
-## 5. The Research Gap
-
-The central gap is the absence of a theoretical result that simultaneously addresses:
-
-1. Joint optimization of component-specific means and variances.
-2. Interactions among components within a single mixture KL objective.
-3. Discrete-time updates using Monte Carlo gradient estimates.
-4. Variance stability without imposing artificial bounds or modifying the original algorithms.
-5. Approximate stationarity with high probability over a finite horizon.
-
-In particular, assuming that all iterates remain bounded would bypass one of the most important parts of the problem.
-
-Similarly, adding clipping or projection could stabilize the updates, but it would change the original algorithms and would need to be analyzed as a separate method.
-
-Our objective is to understand the raw update rules without introducing such modifications.
-
-## 6. Potential Research Approaches
-
-We are considering three complementary directions.
-
-### Approach A: Localization and Concentration Analysis
-
-The primary direction is to analyze the stochastic process up to its first exit from a sufficiently large bounded region.
-
-The general strategy is:
-
-1. Identify a suitable objective sublevel set.
-2. Establish bounds on the gradients and relevant moments within this region.
-3. Derive concentration inequalities for the Monte Carlo gradient estimates.
-4. Control the probability that stochastic updates leave the region during the finite optimization horizon.
-5. Combine stability and descent arguments to establish an average stationarity bound.
-
-The key difficulty is that the region cannot simply be assumed invariant. Its stability must be proved probabilistically.
-
-### Approach B: Direct Analysis of Variance Dynamics
-
-A second direction is to study the variance recursions directly.
-
-We aim to understand whether the update dynamics can approach zero variance or produce arbitrarily large variances.
-
-This analysis may reveal sufficient stability conditions or identify mechanisms that obstruct the desired guarantees.
-
-### Approach C: Continuous-Time Approximation
-
-A third direction is to investigate the small-step-size limit of the joint mean–variance updates.
-
-This would extend existing continuous-time analyses to interacting mixture components and then quantify how closely the explicit stochastic recursions track the corresponding limiting dynamics.
-
-Although mathematically interesting, this direction introduces additional challenges involving discretization and stochastic approximation.
-
-## 7. Current Research Status
-
-At this stage, our work has focused on understanding the original algorithms, formalizing the theoretical question, reviewing the related literature, and identifying the main obstacles to a rigorous guarantee.
-
-Our current conclusions are:
-
-- Existing continuous-time results do not directly address the stochastic discrete-time mixture setting.
-- Existing fixed-variance mixture results do not address jointly optimized component-specific variances.
-- Positivity-preserving updates do not by themselves establish variance stability.
-- Expected-value guarantees for the raw Monte Carlo updates can fail, even in Gaussian-target examples, motivating a high-probability formulation.
-
-Our primary proposed direction is to combine localization, concentration inequalities, and descent analysis, supported by a direct investigation of the variance dynamics.
-
-**We have not yet established a complete positive or negative theorem for the original problem.** Determining whether the proposed guarantees hold, and under which conditions, remains the central research task.
-
-## 8. Next Steps
-
-The next stages of the project are:
-
-1. Derive and verify the relevant mean and variance gradient expressions.
-2. Study the exact and stochastic update dynamics under simple Gaussian targets.
-3. Identify sufficient conditions for controlling the iterates within a bounded region.
-4. Investigate concentration bounds for the Monte Carlo gradient estimates.
-5. Determine whether the localization strategy can yield a rigorous finite-horizon stationarity guarantee.
-6. If a positive result cannot be established, investigate whether a rigorous counterexample can rule out the proposed guarantee.
-
-Computational experiments may help identify potential failure mechanisms and guide the theoretical analysis, but simulations alone cannot establish the desired theorem.
-
-## 9. References
-
-1. Petit-Talamon, M., Lambert, M., & Korba, A. (2025). *Variational Inference with Mixtures of Isotropic Gaussians*. arXiv:2506.13613v2.
-
-2. Huix, T., Korba, A., Durmus, A. O., & Moulines, E. (2024). *Theoretical Guarantees for Variational Inference with Fixed-Variance Mixture of Gaussians*. Proceedings of ICML 2024. arXiv:2406.04012v2.
-
-3. Borghi, G., & Carrillo, J. A. (2026). *Variational inference via Gaussian interacting particles in the Bures–Wasserstein geometry*. arXiv:2601.00632v2.
-
-4. Caucheteux, P., Bonet, C., & Korba, A. (2026). *A Unifying View of Variational Generative Wasserstein Flows*. arXiv:2605.31369v1.
+The central motivation is to retain much of the flexibility of Gaussian mixtures while making optimization more computationally manageable.
 
 ---
 
-*This research blog documents the development of Q16 as part of the STAT 588 Data Mining course project, Fall 2026.*
+## 3. Review of the Original Paper
+
+### 3.1 Paper information
+
+**Petit-Talamon, M., Lambert, M., & Korba, A. (2025).**
+
+*Variational Inference with Mixtures of Isotropic Gaussians.*
+
+Advances in Neural Information Processing Systems (NeurIPS 2025).
+
+- [NeurIPS paper page](https://papers.nips.cc/paper_files/paper/2025/hash/d551343f85fcf5e1a230fd393406306e-Abstract-Conference.html)
+- [arXiv version](https://arxiv.org/abs/2506.13613)
+- [OpenReview PDF](https://openreview.net/pdf?id=8gsAg9TqhK)
+
+### 3.2 Main research question
+
+The paper develops a variational inference framework based on mixtures of isotropic Gaussian distributions and proposes optimization algorithms for jointly updating the component means and variances.
+
+The authors focus on the following problem:
+
+How can we efficiently optimize an isotropic Gaussian-mixture approximation to a target distribution while preserving the desirable structure of the component covariance matrices?
+
+The paper develops two approaches for updating the variance parameters, based on different geometries:
+
+1. Bures-based optimization, leading to the isotropic Bures–Wasserstein (IBW) update.
+2. Entropic mirror descent (MD), based on the Von Neumann entropy geometry.
+
+Both approaches are combined with gradient descent updates for the component means.
+
+### 3.3 Optimization objective
+
+The objective is to minimize the reverse KL divergence between the variational distribution and the target distribution:
+
+$$
+F(\phi)
+=
+D_{\mathrm{KL}}(q_{\phi}\|\pi).
+$$
+
+Because the mixture density depends on all component means and variances, the objective is generally coupled across components.
+
+In other words, even though each component has its own parameters, changing one component can affect the objective contributions associated with the entire mixture.
+
+### 3.4 Gradient expressions
+
+The paper derives gradients with respect to each component mean and variance.
+
+For the component mean $m_j$:
+
+$$
+\nabla_{m_j}F(\phi)
+=
+\frac{1}{N}
+\mathbb{E}_{X\sim\mathcal{N}(m_j,\epsilon_j I_d)}
+\left[
+\nabla\log\frac{q_{\phi}(X)}{\pi(X)}
+\right].
+$$
+
+For the scalar variance $\epsilon_j$:
+
+$$
+\nabla_{\epsilon_j}F(\phi)
+=
+\frac{1}{2N\epsilon_j}
+\mathbb{E}_{X\sim\mathcal{N}(m_j,\epsilon_j I_d)}
+\left[
+(X-m_j)^{T}
+\nabla\log\frac{q_{\phi}(X)}{\pi(X)}
+\right].
+$$
+
+These expressions involve expectations under the individual Gaussian components. In practice, the expectations can be approximated using Monte Carlo samples.
+
+An important feature is that the gradients depend on the full mixture density $q_{\phi}$. Therefore, the components are not independent optimization problems: their updates interact through the shared mixture objective.
+
+### 3.5 Joint optimization algorithms
+
+The paper combines ordinary gradient descent for the means with geometry-informed updates for the variances.
+
+**Mean update**
+
+The component means are updated using gradient descent:
+
+$$
+m_j^{(t+1)}
+=
+m_j^{(t)}
+-
+N\gamma\,
+\widehat{\nabla_{m_j}F(\phi_t)},
+$$
+
+where $\gamma$ is the step size and the hat denotes a Monte Carlo estimate of the gradient.
+
+**IBW variance update**
+
+The isotropic Bures–Wasserstein approach gives the update
+
+$$
+\epsilon_j^{(t+1)}
+=
+\left(
+1-\frac{2N\gamma}{d}
+\widehat{\nabla_{\epsilon_j}F(\phi_t)}
+\right)^2
+\epsilon_j^{(t)}.
+$$
+
+**Mirror descent variance update**
+
+The entropic mirror descent approach gives
+
+$$
+\epsilon_j^{(t+1)}
+=
+\epsilon_j^{(t)}
+\exp\left(
+-\frac{2N\gamma}{d}
+\widehat{\nabla_{\epsilon_j}F(\phi_t)}
+\right).
+$$
+
+The two variance updates use different geometries and have different numerical properties. In particular, the exponential form preserves strict positivity for finite updates when the initial variance is positive. The squared IBW factor is nonnegative; strict positivity requires that the factor itself not equal zero.
+
+The paper's main contribution is not simply to apply ordinary gradient descent to all parameters. Instead, it uses different optimization geometries for the means and variances to exploit the structure of isotropic Gaussian distributions.
+
+### 3.6 Numerical experiments and empirical motivation
+
+The authors evaluate the proposed algorithms on synthetic examples and real-data Bayesian inference tasks. Their experiments compare the proposed isotropic methods with alternative approaches, including a method that updates full covariance matrices.
+
+The experiments illustrate the practical trade-off between computational cost and approximation quality. Isotropic covariance structures substantially reduce memory and computational requirements, while the resulting approximation can remain competitive in terms of KL performance.
+
+These experiments provide empirical motivation for the proposed algorithms. However, empirical performance does not by itself establish convergence or stability guarantees for the optimization procedures.
+
+### 3.7 Theoretical contributions and limitations
+
+It is important to distinguish the theoretical results that the original paper establishes from those that remain open.
+
+The paper provides theoretical derivations and geometric interpretations of the proposed updates, including the construction of the IBW and MD schemes. It also discusses a convergence result in the single-Gaussian setting ($N=1$), under a strongly log-concave target assumption.
+
+However, the general Gaussian-mixture setting is nonconvex. The paper does not establish a general finite-horizon stochastic optimization guarantee for jointly updating all component means and variances in the mixture setting.
+
+The authors explicitly identify further theoretical guarantees for their schemes as future work. In particular, they highlight the need to study optimization guarantees when component variances are allowed to vary.
+
+This distinction motivates the present project: the algorithms have a clear geometric foundation and encouraging empirical behavior, but their stochastic optimization properties in the general mixture setting require further analysis.
+
+---
+
+## 4. Research Problem Formulation
+
+### 4.1 The central theoretical question
+
+The project focuses on the optimization behavior of joint mean–variance updates when gradients are estimated using Monte Carlo samples.
+
+At each iteration, the algorithm updates:
+
+- all component means, $m_1,\ldots,m_N$;
+- all component variances, $\epsilon_1,\ldots,\epsilon_N$.
+
+The updates use stochastic gradient estimates rather than exact expectations.
+
+This creates several theoretical challenges:
+
+1. **Stochastic gradient noise:** Monte Carlo estimates fluctuate around their population gradients.
+2. **Coupled components:** each component's gradient depends on the full mixture distribution.
+3. **Nonconvexity:** the mixture KL objective is generally nonconvex.
+4. **Variance stability:** variance parameters must remain in a meaningful positive and bounded range.
+5. **Joint optimization:** stability of the mean updates alone does not establish stability of the complete parameter sequence.
+
+### 4.2 Desired finite-horizon guarantee
+
+The research question is whether a useful finite-horizon, high-probability optimization guarantee can be established for the joint updates.
+
+Let $\phi_t$ denote the complete parameter vector at iteration $t$. The desired result concerns a finite run of $T$ iterations and seeks conditions under which, with high probability:
+
+**Bounded means**
+
+$$
+\|m_{j,t}\|\leq M
+$$
+
+for all components and iterations in the run.
+
+**Bounded variances**
+
+$$
+0<a\leq\epsilon_{j,t}\leq b<\infty
+$$
+
+for all components and iterations in the run.
+
+**Small average joint stationarity residual**
+
+$$
+\frac{1}{T}
+\sum_{t=0}^{T-1}
+\|\nabla F(\phi_t)\|^2
+\leq \delta,
+$$
+
+where $\delta>0$ is a prescribed accuracy level.
+
+The constants $M$, $a$, and $b$ are deterministic finite bounds. The desired guarantee is to hold with probability at least $1-\eta$, for a specified confidence level.
+
+The exact theorem statement must account for the target potential, initial conditions, Monte Carlo batch size, step size, and finite time horizon.
+
+### 4.3 Why use a high-probability guarantee?
+
+A guarantee in expectation can be problematic for stochastic updates involving unbounded Monte Carlo gradient estimates. Even when individual updates are well-defined, rare large stochastic gradients can produce heavy-tailed parameter behavior and may make certain expectations infinite.
+
+A high-probability statement instead asks whether the algorithm behaves well on most sampling realizations over a specified finite run.
+
+This is a meaningful way to study the practical stability of stochastic optimization algorithms without requiring every possible realization to remain well-behaved.
+
+### 4.4 Scope of the guarantee
+
+The target is a finite-horizon guarantee, not a claim that all iterates remain bounded for all time.
+
+The desired stationarity statement concerns the average squared joint gradient norm across the run. It is not necessarily a last-iterate convergence result, and it does not imply that the algorithm finds a global minimizer.
+
+The project formulation also distinguishes the raw stochastic updates from modified algorithms. The question concerns the stated updates themselves, rather than an algorithm that silently adds gradient clipping, projection, or component deletion.
+
+---
+
+## 5. Literature Review: Existing Theoretical Guarantees
+
+The existing literature provides useful results for related but more restricted settings. The key issue is understanding which assumptions and algorithmic features are covered by each result.
+
+### 5.1 Petit-Talamon, Lambert, and Korba (2025)
+
+**Paper:** *Variational Inference with Mixtures of Isotropic Gaussians.*
+
+This is the primary paper motivating the project.
+
+Its contributions include:
+
+- A variational framework based on uniform-weight mixtures of isotropic Gaussians.
+- Joint optimization of component means and variances.
+- IBW and entropic mirror descent variance updates.
+- Geometric interpretations and theoretical derivations of the proposed updates.
+- Numerical evaluation on synthetic and real-data examples.
+
+The paper also provides a convergence result for the single-Gaussian case under a strongly log-concave target assumption.
+
+**Limitation relevant to this project:** The single-Gaussian result does not establish a finite-horizon stochastic guarantee for a general mixture with multiple jointly updated component means and variances. The authors identify further optimization guarantees for variable covariance settings as future work.
+
+### 5.2 Huix et al. (2024)
+
+**Paper:** *Theoretical Guarantees for Variational Inference with Fixed-Variance Mixture of Gaussians.*
+
+This work studies Gaussian mixtures with constant mixture weights and fixed covariance matrices.
+
+Because the covariance is fixed, the optimization problem focuses on the locations of the mixture components. The authors formulate the problem through a mollified relative entropy and analyze the resulting interacting-particle gradient descent procedure.
+
+Their theoretical results include:
+
+- A descent result showing that the objective decreases under specified assumptions and step-size conditions.
+- An approximation-error bound relating the finite Gaussian mixture to the target distribution in the setting studied by the paper.
+
+**Limitation relevant to this project:** The component variances are fixed rather than jointly optimized. Consequently, these results do not directly establish stability or convergence guarantees for the variable-variance IBW and MD updates.
+
+### 5.3 Comparison of the existing results
+
+| Work | Variance treatment | Main theoretical contribution | Main limitation for Q16 |
+|---|---|---|---|
+| Petit-Talamon et al. (2025) | Variable isotropic variances | Geometric update derivations; single-Gaussian convergence result under strong log-concavity | No general finite-horizon stochastic guarantee for jointly updated mixtures |
+| Huix et al. (2024) | Fixed covariance | Descent result and approximation-error analysis | Does not optimize component variances |
+
+### 5.4 What remains unresolved?
+
+The existing results do not fully address the combination of features in the present project:
+
+- Multiple Gaussian-mixture components.
+- Component-specific, variable isotropic variances.
+- Joint mean and variance updates.
+- Monte Carlo gradient estimates.
+- Finite-horizon stability of the raw stochastic iterates.
+- A high-probability bound on average joint stationarity.
+
+The central theoretical gap is therefore not simply whether the objective can decrease under idealized or restricted conditions. It is whether the actual stochastic joint-update procedure can be controlled over a finite run, including the behavior of both its means and variances.
+
+---
+
+## 6. Research Gap and Significance
+
+The original paper demonstrates that isotropic Gaussian mixtures can provide a useful balance between approximation flexibility and computational efficiency. It also introduces geometry-informed variance updates that are designed to respect the structure of the variance parameters.
+
+Nevertheless, the general stochastic optimization behavior of these algorithms remains insufficiently understood.
+
+The gap can be summarized as follows:
+
+| Established in related work | Still requiring investigation |
+|---|---|
+| Efficient isotropic Gaussian-mixture parameterization | Stability of all component means and variances under stochastic joint updates |
+| Geometric derivation of IBW and MD updates | Finite-horizon high-probability bounds for the raw stochastic recursions |
+| Single-Gaussian convergence under restrictive assumptions | Generalization to multiple interacting mixture components |
+| Descent results for fixed-variance mixtures under assumptions | Optimization guarantees when component variances are jointly optimized |
+
+Addressing this gap would improve our understanding of when geometry-informed stochastic variational inference algorithms can be expected to behave reliably.
+
+In particular, theoretical stability results would help clarify whether the empirical advantages of isotropic Gaussian-mixture variational inference are supported by guarantees beyond the special cases already covered in the literature.
+
+---
+
+## 7. Project Organization and Team Contributions
+
+The project is divided into two complementary parts.
+
+### Phase 1: Literature review and research formulation
+
+This phase covers:
+
+- Reviewing the original NeurIPS 2025 paper.
+- Explaining the motivation for isotropic Gaussian-mixture variational inference.
+- Describing the variational family and joint mean–variance optimization algorithms.
+- Summarizing existing theoretical guarantees.
+- Identifying the limitations of existing results.
+- Formulating the research problem and documenting the research gap.
+- Coordinating the structure and presentation of the research document and GitHub project page.
+
+### Phase 2: Theoretical and computational investigation
+
+This phase is being undertaken by other project team members and includes:
+
+- Developing mathematical arguments and proofs.
+- Deriving theoretical bounds and optimization guarantees.
+- Implementing the relevant algorithms in Python.
+- Conducting computational experiments.
+- Presenting numerical results and discussing their implications.
+
+The results of Phase 2 will be incorporated into the final project documentation once they are available.
+
+---
+
+## 8. Planned Research Document Structure
+
+The final research document and project website will follow a consistent structure:
+
+1. **Introduction and Motivation** — background on variational inference and Gaussian mixtures.
+2. **Review of the Original Paper** — model, objective, algorithms, experiments, and theoretical contributions.
+3. **Problem Formulation** — formal statement of the joint mean–variance optimization problem.
+4. **Literature Review** — existing theoretical results and their assumptions.
+5. **Research Gap** — what is not yet established and why it matters.
+6. **Theoretical Analysis** — proof development and theoretical results.
+7. **Computational Experiments** — implementation and numerical evaluation.
+8. **Discussion and Conclusion** — interpretation, limitations, and future directions.
+
+Sections 1–5 establish the motivation and theoretical context. Sections 6–8 will be completed and updated as the team's theoretical and computational work progresses.
+
+---
+
+## 9. References
+
+1. Petit-Talamon, M., Lambert, M., & Korba, A. (2025). **Variational Inference with Mixtures of Isotropic Gaussians.** *Advances in Neural Information Processing Systems (NeurIPS 2025).*  
+   [arXiv:2506.13613](https://arxiv.org/abs/2506.13613)  
+   [NeurIPS paper page](https://papers.nips.cc/paper_files/paper/2025/hash/d551343f85fcf5e1a230fd393406306e-Abstract-Conference.html)
+
+2. Huix, T., Korba, A., Oliviero Durmus, A., & Moulines, E. (2024). **Theoretical Guarantees for Variational Inference with Fixed-Variance Mixture of Gaussians.** *Proceedings of the 41st International Conference on Machine Learning*, PMLR 235, 20700–20721.  
+   [PMLR paper page](https://proceedings.mlr.press/v235/huix24a.html)  
+   [arXiv:2406.04012](https://arxiv.org/abs/2406.04012)
+
+---
+
+## Acknowledgment
+
+This project is part of STAT 588: Data Mining, Fall 2026. The work is conducted collaboratively by the course project team.
