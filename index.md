@@ -1,8 +1,3 @@
-
----
-title: "Optimization Guarantees for Joint Mean–Variance Updates in Isotropic Gaussian-Mixture Variational Inference"
----
-
 <!-- MathJax: render LaTeX equations on GitHub Pages -->
 <script>
 window.MathJax = {
