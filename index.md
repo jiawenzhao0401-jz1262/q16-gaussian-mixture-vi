@@ -42,16 +42,11 @@ Directly sampling from or computing expectations under this distribution may be 
 A common formulation minimizes the reverse Kullback–Leibler (KL) divergence:
 
 $$
-\min_{q\in\mathcal{Q}}
-D_{\mathrm{KL}}(q\|\pi),
-$$
-
-where
-
-$$
 \begin{aligned}
+\min_{q\in\mathcal{Q}}\quad
 D_{\mathrm{KL}}(q\|\pi)
-&= \int q(x)\log\left(\frac{q(x)}{\pi(x)}\right)\,dx.
+&=
+\int q(x)\log\left(\frac{q(x)}{\pi(x)}\right)\,dx.
 \end{aligned}
 $$
 
@@ -83,7 +78,7 @@ The original paper studies a more computationally efficient variational family: 
 The variational distribution is
 
 $$
-q_{\phi}(x) 
+q_{\phi}(x)
 =
 \frac{1}{N}
 \sum_{j=1}^{N}
@@ -146,7 +141,7 @@ Both approaches are combined with gradient descent updates for the component mea
 The objective is to minimize the reverse KL divergence between the variational distribution and the target distribution:
 
 $$
-F(\phi) 
+F(\phi)
 =
 D_{\mathrm{KL}}(q_{\phi}\|\pi).
 $$
