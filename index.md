@@ -90,13 +90,6 @@ q_{\phi}(x)
 \end{aligned}
 $$
 
-$$
-q_{\phi}(x)
-=
-\frac{1}{N}
-\sum_{j=1}^{N}
-\mathcal{N}(x\mid m_j,\epsilon_j I_d),
-$$
 
 where:
 
@@ -214,13 +207,15 @@ The paper combines ordinary gradient descent for the means with geometry-informe
 The component means are updated using gradient descent:
 
 $$
+\begin{aligned}
 m_j^{(t+1)}
-=
-m_j^{(t)}
+&= m_j^{(t)}
 -
 N\gamma\,
 \widehat{\nabla_{m_j}F(\phi_t)},
+\end{aligned}
 $$
+
 
 where $\gamma$ is the step size and the hat denotes a Monte Carlo estimate of the gradient.
 
@@ -229,28 +224,32 @@ where $\gamma$ is the step size and the hat denotes a Monte Carlo estimate of th
 The isotropic Bures–Wasserstein approach gives the update
 
 $$
+\begin{aligned}
 \epsilon_j^{(t+1)}
-=
-\left(
+&= \left(
 1-\frac{2N\gamma}{d}
 \widehat{\nabla_{\epsilon_j}F(\phi_t)}
 \right)^2
 \epsilon_j^{(t)}.
+\end{aligned}
 $$
+
 
 **Mirror descent variance update**
 
 The entropic mirror descent approach gives
 
 $$
+\begin{aligned}
 \epsilon_j^{(t+1)}
-=
-\epsilon_j^{(t)}
+&= \epsilon_j^{(t)}
 \exp\left(
 -\frac{2N\gamma}{d}
 \widehat{\nabla_{\epsilon_j}F(\phi_t)}
 \right).
+\end{aligned}
 $$
+
 
 The two variance updates use different geometries and have different numerical properties. In particular, the exponential form preserves strict positivity for finite updates when the initial variance is positive. The squared IBW factor is nonnegative; strict positivity requires that the factor itself not equal zero.
 
