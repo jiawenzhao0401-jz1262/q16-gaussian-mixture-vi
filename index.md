@@ -210,7 +210,7 @@ $$
 \begin{aligned}
 m_j^{(t+1)}
 &= m_j^{(t)}
--
+&-
 N\gamma\,
 \widehat{\nabla_{m_j}F(\phi_t)},
 \end{aligned}
