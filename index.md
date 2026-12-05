@@ -1,4 +1,3 @@
-
 # Optimization Guarantees for Joint Mean–Variance Updates in Isotropic Gaussian-Mixture Variational Inference
 
 **STAT 588: Data Mining | Fall 2026**
@@ -42,11 +41,16 @@ Directly sampling from or computing expectations under this distribution may be 
 A common formulation minimizes the reverse Kullback–Leibler (KL) divergence:
 
 $$
+\min_{q\in\mathcal{Q}}
+D_{\mathrm{KL}}(q\|\pi),
+$$
+
+where
+
+$$
 \begin{aligned}
-\min_{q\in\mathcal{Q}}\quad
 D_{\mathrm{KL}}(q\|\pi)
-&=
-\int q(x)\log\left(\frac{q(x)}{\pi(x)}\right)\,dx.
+&= \int q(x)\log\left(\frac{q(x)}{\pi(x)}\right)\,dx.
 \end{aligned}
 $$
 
@@ -76,6 +80,15 @@ However, allowing every component to have a full covariance matrix can be comput
 The original paper studies a more computationally efficient variational family: mixtures of isotropic Gaussian distributions with uniform weights.
 
 The variational distribution is
+
+$$
+\begin{aligned}
+q_{\phi}(x)
+&= \frac{1}{N}
+\sum_{j=1}^{N}
+\mathcal{N}(x\mid m_j,\epsilon_j I_d),
+\end{aligned}
+$$
 
 $$
 q_{\phi}(x)
@@ -140,10 +153,12 @@ Both approaches are combined with gradient descent updates for the component mea
 
 The objective is to minimize the reverse KL divergence between the variational distribution and the target distribution:
 
+
 $$
+\begin{aligned}
 F(\phi)
-=
-D_{\mathrm{KL}}(q_{\phi}\|\pi).
+&= D_{\mathrm{KL}}(q_{\phi}\|\pi).
+\end{aligned}
 $$
 
 Because the mixture density depends on all component means and variances, the objective is generally coupled across components.
@@ -156,28 +171,35 @@ The paper derives gradients with respect to each component mean and variance.
 
 For the component mean $m_j$:
 
+
 $$
+\begin{aligned}
 \nabla_{m_j}F(\phi)
-=
-\frac{1}{N}
+&= \frac{1}{N}
 \mathbb{E}_{X\sim\mathcal{N}(m_j,\epsilon_j I_d)}
 \left[
 \nabla\log\frac{q_{\phi}(X)}{\pi(X)}
 \right].
+\end{aligned}
 $$
+
+
 
 For the scalar variance $\epsilon_j$:
 
 $$
+\begin{aligned}
 \nabla_{\epsilon_j}F(\phi)
-=
-\frac{1}{2N\epsilon_j}
+&= \frac{1}{2N\epsilon_j}
 \mathbb{E}_{X\sim\mathcal{N}(m_j,\epsilon_j I_d)}
 \left[
 (X-m_j)^{T}
 \nabla\log\frac{q_{\phi}(X)}{\pi(X)}
 \right].
+\end{aligned}
 $$
+
+
 
 These expressions involve expectations under the individual Gaussian components. In practice, the expectations can be approximated using Monte Carlo samples.
 
