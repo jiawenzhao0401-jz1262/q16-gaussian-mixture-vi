@@ -49,10 +49,10 @@ $$
 where
 
 $$
+\begin{aligned}
 D_{\mathrm{KL}}(q\|\pi)
-=
-
-\int q(x)\log\frac{q(x)}{\pi(x)}\,dx.
+&= \int q(x)\log\left(\frac{q(x)}{\pi(x)}\right)\,dx.
+\end{aligned}
 $$
 
 Here, $\mathcal{Q}$ denotes a chosen variational family.
