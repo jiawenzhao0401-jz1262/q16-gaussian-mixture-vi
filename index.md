@@ -68,7 +68,8 @@ $$
 where
 
 $$
-D_{\mathrm{KL}}(q\|\pi)=
+D_{\mathrm{KL}}(q\|\pi)
+=
 
 \int q(x)\log\frac{q(x)}{\pi(x)}\,dx.
 $$
@@ -101,7 +102,8 @@ The original paper studies a more computationally efficient variational family: 
 The variational distribution is
 
 $$
-q_{\phi}(x) =
+q_{\phi}(x) 
+=
 \frac{1}{N}
 \sum_{j=1}^{N}
 \mathcal{N}(x\mid m_j,\epsilon_j I_d),
@@ -163,7 +165,8 @@ Both approaches are combined with gradient descent updates for the component mea
 The objective is to minimize the reverse KL divergence between the variational distribution and the target distribution:
 
 $$
-F(\phi) =
+F(\phi) 
+=
 D_{\mathrm{KL}}(q_{\phi}\|\pi).
 $$
 
