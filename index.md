@@ -434,17 +434,308 @@ In particular, theoretical stability results would help clarify whether the empi
 ---
 ## 7. Variance Dynamics and Counterexamples (Route B)
 
+This section focuses on analyzing the variance dynamics of the Isotropic Bures-Wasserstein (IBW) and Entropic Mirror Descent (MD) update methods. Using a simplified single-Gaussian model, we investigate how variance stability is affected by different initial variances and step sizes. Numerical examples involving variance collapse, growth, and Monte Carlo sampling are also examined to identify potential instability and limitations of the update methods. 
+
 ### 7.1 IBW and MD Variance Update Rules
+
+**Isotropic Bures-Wasserstein (IBW)**
+
+The IBW method updates the variance using the following equation:
+
+$$
+v_{k+1,i}=v_{k,i}(1-\gamma\hat{h}_{k,i})^2
+$$
+
+where: 
+- $v_{k+1,i}$ is the updated variance.
+- $v_{k,i}$ is the current variance of the Gaussian component $i$ at iteration $k$.
+- $\gamma>0$ is the step size or the learning rate.
+- $\hat{h}_{k,i}$ is the Monte Carlo estimate of the variance-update quantity.
+
+IBW multiplies the current variance by a squared adjustment factor; because this factor is squared, the updated variance is always nonnegative. 
+
+However, when $\gamma\hat{h}_{k,i}=1$, then the adjustment factor becomes zero, causing the updated variance to collapse to zero. Although IBW preserves nonnegative variance, it does not guarantee strictly positive variance at every step and for every gradient estimate. 
+
+**Entropic Mirror Descent (MD)**
+
+The MD method updates the variance using an exponential adjustment factor:
+
+$$
+v_{k+1,i}=v_{k,i}\exp(-\gamma\hat{h}_{k,i})
+$$
+
+Compared to IBW, MD uses an exponential function instead of squaring the adjustment factor. Since the exponential function is always positive for finite inputs, MD preserves strictly positive variance, provided that the initial variance is positive. 
+
+However, MD can still produce extremely small or large variance values. For example, when $\hat{h}_{k,i}<0$, the exponential factor becomes greater than one, causing the variance to increase. 
+
+Even though MD preserves positivity, it does not automatically guarantee that the variance will remain bounded or that the algorithm converges.
+
+**Key Finding:** IBW can reach exactly zero under certain conditions, while MD preserves positive variance for finite updates. However, neither update rule, by itself, guarantees that the variance will remain within a stable range or that the algorithm will converge. 
 
 ### 7.2 Single Gaussian Target Analysis
 
+Instead of the full Gaussian-mixture distribution, we consider a simplified single-Gaussian model to better understand the variance-update behavior of IBW and MD, as a single model makes it easier to examine how the variance changes and whether it could collapse to zero or grow too large. 
+
+We assume that the target distribution is:
+
+$$
+\pi(x)=N(0,1)
+$$
+
+and the approximating distribution is:
+
+$$
+q(x)=N(m,v)
+$$
+
+where $m$ is the mean and $v>0$ is the variance. The objective is for the approximating distribution to approach the targets: mean, $m\to0$, and variance, $v\to1$.
+
+**Gaussian KL Divergence**
+
+The KL divergence between these two distributions is:
+
+$$
+F(m,v)=\frac{1}{2}(m^2+v-1-\ln v)
+$$
+
+Differentiating with respect to the variance gives:
+
+$$
+\frac{\partial F}{\partial v}=\frac{1}{2}\left(1-\frac{1}{v}\right)
+$$
+
+By scaling for $h$, for one Gaussian component in one direction, we get the exact variance-update quantity of:
+
+$$
+h(v)=1-\frac{1}{v}
+$$
+
+Then by substituting this exact-gradient quantity into the two variance-update equations, we get:
+
+**IBW:**
+
+$$
+v_{k+1}=v_k\left(1-\gamma\left(1-\frac{1}{v_k}\right)\right)^2
+$$
+
+**MD:**
+
+$$
+v_{k+1}=v_k\exp\left(-\gamma\left(1-\frac{1}{v_k}\right)\right)
+$$
+
+**Observed Mathematical Behavior**
+
+IBW and MD behavior for sufficiently small positive step sizes:
+
+- When $v>1$: The exact-gradient quantity $h(v)>0$, so both methods decrease the variance locally toward the target(1).
+- When $v=1$: The exact-gradient quantity $h(v)=0$, so both variances remains unchanged.
+- When $v<0$: The exact-gradient quantity $h(v)<0$, so both methods increase the variance.
+
+**Local Stability Conditions**
+
+We can also examine the stability of the updates around a target variance point such as $v=1$.
+
+The local stability ranges are:
+
+- **IBW:** $0<\gamma<1$
+- **MD:** $0<\gamma<2$
+
+These conditions near the target variance indicate whether the simplified exact-gradient updates are locally stable. However, these conditions do not guarantee stability for every initial variance or for the full stochastic Gaussian-mixture algorithm. 
+
+**Key Findings:** Both methods can move the variance toward the target under suitable step sizes, but their stability depends on the update method and the learning rate. 
+
 ### 7.3 Variance Collapse Counterexample
+
+To investigate whether variance-update methods can suffer from variance collapse, we consider a single-Gaussian example with the exact gradient.
+
+Assuming the following initial conditions:
+
+- Initial variance: $v_0=3$
+- Step size: $\gamma=1.5$
+
+Using the exact-gradient quantity derived in Section 7.2:
+
+$$
+h(v)=1-\frac{1}{v}
+$$
+
+Substituting the initial variance gives:
+
+$$
+h(3)=1-\frac{1}{3}=\frac{2}{3}\approx0.667
+$$
+
+**Isotropic Bures-Wasserstein (IBW)**
+
+Substituting the values into the IBW variance-update equation, we get:
+
+$$
+v_1^{IBW}=3\left(1-1.5\left(\frac{2}{3}\right)\right)^2
+$$
+
+$$
+v_1^{IBW}=3(1-1)^2=0
+$$
+
+The updated variance becomes exactly zero, demonstrating how IBW can experience variance collapse under certain exact-gradient conditions.
+
+**Entropic Mirror Descent (MD)**
+
+Substituting the same conditions for MD, we get:
+
+$$
+v_1^{MD}=3\exp\left(-1.5\left(\frac{2}{3}\right)\right)
+$$
+
+$$
+v_1^{MD}=3e^{-1}\approx1.1036
+$$
+
+Unlike IBW, MD maintains a strictly positive variance because its exponential adjustment factor always remains positive for finite inputs. 
+
+**Key Finding:** This is a counterexample to the claim that IBW always preserves strictly positive variance for arbitrary positive step sizes. But it does not disprove the convergence guarantee that imposes suitable restrictions on the step size or other assumptions. 
 
 ### 7.4 Variance Growth
 
+To investigate variance growth, we consider another single-Gaussian example while using the same gradient.
+
+Assuming the following initial conditions:
+
+- Initial variance: $v_0=0.5$
+- Step size: $\gamma=0.5$
+
+Using the exact-gradient quantity derived in Section 7.2:
+
+$$
+h(v)=1-\frac{1}{v}
+$$
+
+Substituting the initial variance gives:
+
+$$
+h(0.5)=1-\frac{1}{0.5}=1-2=-1
+$$
+
+**Isotropic Bures-Wasserstein (IBW)**
+
+Substituting the values into the IBW variance-update equation, we get:
+
+$$
+v_1^{IBW}=0.5(1-0.5(-1))^2
+$$
+
+$$
+v_1^{IBW}=0.5(1.5)^2=1.125
+$$
+
+**Entropic Mirror Descent (MD)**
+
+Substituting the same conditions for MD, we get:
+
+$$
+v_1^{MD}=0.5\exp(-0.5(-1))
+$$
+
+$$
+v_1^{MD}=0.5e^{0.5}\approx0.8244
+$$
+
+**Observed Behavior**
+
+Both methods increase the variance from its initial value of 0.5:
+
+- IBW increases the variance to 1.125, slightly overshooting the target variance of 1.
+- MD increases the variance to approximately 0.8244, moving closer to the target variance but at a slower pace.
+
+Although both methods show an increase in variance, this does not indicate variance explosion, as a single increase does not establish that the variance will continue to grow without bound. 
+
+**Key Finding:** Variance growth can be a normal part of approaching the target distribution when the initial variance is below 1. However, larger updates may overshoot the target variance. 
+
 ### 7.5 Unstable Monte Carlo Sampling
 
+To investigate the effects of Monte Carlo sampling on variance stability, we consider a single-Gaussian model with the target distribution $N(0,1)$. 
+
+Unlike the previous examples in 7.3 and 7.4, which used the exact-gradient quantity $h(v)$, a Monte Carlo estimate $\hat{h}(v, Z)$ based on a single sampled value is used.
+
+Assuming the following conditions:
+
+- Initial variance: $v_0=0.5$
+- Mean: $m=0$
+- Step size: $\gamma=0.2$
+- Sample: $Z\sim N(0,1)$, with the observed value $Z=3$
+
+For this simplified model, the sampled variance-update quantity is:
+
+$$
+\hat{h}(v,Z)=\left(1-\frac{1}{v}\right)Z^2
+$$
+
+Substituting the values gives:
+
+$$
+\hat{h}(0.5,3)=\left(1-\frac{1}{0.5}\right)(3)^2
+$$
+
+$$
+\hat{h}(0.5,3)=(-1)(9)=-9
+$$
+
+**Isotropic Bures-Wasserstein (IBW)**
+
+Substituting the sampled estimate into the IBW variance-update equation, we get:
+
+$$
+v_1^{IBW}=0.5(1-0.2(-9))^2
+$$
+
+$$
+v_1^{IBW}=0.5(2.8)^2=3.92
+$$
+
+**Entropic Mirror Descent (MD)**
+
+Substituting the same sampled estimate for MD, we get:
+
+$$
+v_1^{MD}=0.5\exp(-0.2(-9))
+$$
+
+$$
+v_1^{MD}=0.5e^{1.8}\approx3.0248
+$$
+
+**Observed Behavior**
+
+Both methods produce substantial increases in variance after a single Monte Carlo update:
+
+- IBW increases the variance from 0.5 to 3.92.
+- MD increases the variance from 0.5 to approximately 3.0248.
+
+The sampled value $Z=3$ produces a large negative variance-update estimate, causing both methods to overshoot the target variance of 1. 
+
+**Key Finding:** Even when the initial variance is close to the target, Monte Carlo sampling can produce large changes in variance. There is potential instability caused by sampling noise in the example; however, a single large update does not fully prove that the full Gaussian-mixture algorithm will diverge over repeated iterations. 
+
 ### 7.6 Findings and Limitations
+
+Our analysis of IBW and MD variance-update methods revealed several findings about variance stability.
+
+**Key Findings:**
+
+1. **Variance Collapse:** IBW can produce a variance of exactly zero under certain step sizes and gradient values. In the example (7.3), an initial value of 3 and a step size of 1.5 caused IBW to collapse to zero, while MD maintained a positive variance of approximately 1.1036.
+2. **Variance Growth:** When the initial variance is below the target value of 1, both methods can increase variance. However, an increase in variance does not necessarily indicate instability or explosion. In our example (7.4), IBW slightly overshot the target variance, while MD moved closer to it.
+3. **Monte Carlo Sampling Instability:** A large sampled gradient can cause significant variance changes in a simple update. In the example (7.5), a sampled value of $Z=3$ caused both methods to overshoot the target variance (IBW to 3.92 and MS to approximately 3.0248).
+4. **Local Stability:** Based on the simplified single-Gaussian exact-gradient model, IBW is locally stable near $v=1$ when $0<\gamma<1$, while MD is locally stable when $0<\gamma<2$.
+
+**Limitations:**
+
+- Even though these examples demonstrate potential problems with variance stability, they are only based on a simplified single-Gaussian model rather than the full Gaussian-mixture algorithm.
+- Numerical examples also examine the individual updates, so they do not fully establish whether either method will converge or diverge over repeated iterations.
+- Local stability conditions were derived using exact gradients, so they do not automatically apply to the stochastic updates involving Monte Carlo estimation. 
+
+**Overall Section Conclusion**
+
+The analysis of IBW and MD demonstrates that the two methods show different variance-stability properties. While IBW can reach exactly zero under certain conditions, MD preserves positivity for finite updates but may still produce extremely small or large variances. These findings just goes to show why additional assumptions and mathematical analysis are necessary to establish convergence and variance-boundedness guarantees for the full stochastic Gaussian-mixture algorithms. 
 
 ---
 
