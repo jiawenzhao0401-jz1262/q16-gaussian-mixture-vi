@@ -504,7 +504,7 @@ $$
 \frac{\partial F}{\partial v}=\frac{1}{2}\left(1-\frac{1}{v}\right)
 $$
 
-By scaling for $h$, for one Gaussian component in one direction, we get the exact variance-update quantity of:
+By scaling for $h$, for one Gaussian component in one dimension, we get the exact variance-update quantity of:
 
 $$
 h(v)=1-\frac{1}{v}
@@ -530,7 +530,7 @@ IBW and MD behavior for sufficiently small positive step sizes:
 
 - When $v>1$: The exact-gradient quantity $h(v)>0$, so both methods decrease the variance locally toward the target(1).
 - When $v=1$: The exact-gradient quantity $h(v)=0$, so both variances remains unchanged.
-- When $v<0$: The exact-gradient quantity $h(v)<0$, so both methods increase the variance.
+- When $0<v<1$: The exact-gradient quantity $h(v)<0$, so both methods increase the variance.
 
 **Local Stability Conditions**
 
@@ -598,7 +598,7 @@ Unlike IBW, MD maintains a strictly positive variance because its exponential ad
 
 ### 7.4 Variance Growth
 
-To investigate variance growth, we consider another single-Gaussian example while using the same gradient.
+To investigate variance growth, we consider another single-Gaussian example while using the same exact-gradient formula.
 
 Assuming the following initial conditions:
 
@@ -724,7 +724,7 @@ Our analysis of IBW and MD variance-update methods revealed several findings abo
 
 1. **Variance Collapse:** IBW can produce a variance of exactly zero under certain step sizes and gradient values. In the example (7.3), an initial value of 3 and a step size of 1.5 caused IBW to collapse to zero, while MD maintained a positive variance of approximately 1.1036.
 2. **Variance Growth:** When the initial variance is below the target value of 1, both methods can increase variance. However, an increase in variance does not necessarily indicate instability or explosion. In our example (7.4), IBW slightly overshot the target variance, while MD moved closer to it.
-3. **Monte Carlo Sampling Instability:** A large sampled gradient can cause significant variance changes in a simple update. In the example (7.5), a sampled value of $Z=3$ caused both methods to overshoot the target variance (IBW to 3.92 and MS to approximately 3.0248).
+3. **Monte Carlo Sampling Instability:** A large sampled gradient can cause significant variance changes in a simple update. In the example (7.5), a sampled value of $Z=3$ caused both methods to overshoot the target variance (IBW to 3.92 and MD to approximately 3.0248).
 4. **Local Stability:** Based on the simplified single-Gaussian exact-gradient model, IBW is locally stable near $v=1$ when $0<\gamma<1$, while MD is locally stable when $0<\gamma<2$.
 
 **Limitations:**
@@ -735,7 +735,7 @@ Our analysis of IBW and MD variance-update methods revealed several findings abo
 
 **Overall Section Conclusion**
 
-The analysis of IBW and MD demonstrates that the two methods show different variance-stability properties. While IBW can reach exactly zero under certain conditions, MD preserves positivity for finite updates but may still produce extremely small or large variances. These findings just goes to show why additional assumptions and mathematical analysis are necessary to establish convergence and variance-boundedness guarantees for the full stochastic Gaussian-mixture algorithms. 
+The analysis of IBW and MD demonstrates that the two methods show different variance-stability properties. While IBW can reach exactly zero under certain conditions, MD preserves positivity for finite updates but may still produce extremely small or large variances. These findings demonstrate why additional assumptions and mathematical analysis are necessary to establish convergence and variance-boundedness guarantees for the full stochastic Gaussian-mixture algorithms. 
 
 ---
 
