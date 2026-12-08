@@ -432,8 +432,23 @@ Addressing this gap would improve our understanding of when geometry-informed st
 In particular, theoretical stability results would help clarify whether the empirical advantages of isotropic Gaussian-mixture variational inference are supported by guarantees beyond the special cases already covered in the literature.
 
 ---
+## 7. Variance Dynamics and Counterexamples (Route B)
 
-## 7. Project Organization and Team Contributions
+### 7.1 IBW and MD Variance Update Rules
+
+### 7.2 Single Gaussian Target Analysis
+
+### 7.3 Variance Collapse Counterexample
+
+### 7.4 Variance Growth
+
+### 7.5 Unstable Monte Carlo Sampling
+
+### 7.6 Findings and Limitations
+
+---
+
+## 8. Project Organization and Team Contributions
 
 The project is divided into two complementary parts.
 
@@ -463,7 +478,7 @@ The results of Phase 2 will be incorporated into the final project documentation
 
 ---
 
-## 8. Planned Research Document Structure
+## 9. Planned Research Document Structure
 
 The final research document and project website will follow a consistent structure:
 
@@ -480,7 +495,7 @@ Sections 1–5 establish the motivation and theoretical context. Sections 6–8 
 
 ---
 
-## 9. References
+## 10. References
 
 1. Petit-Talamon, M., Lambert, M., & Korba, A. (2025). **Variational Inference with Mixtures of Isotropic Gaussians.** *Advances in Neural Information Processing Systems (NeurIPS 2025).*  
    [arXiv:2506.13613](https://arxiv.org/abs/2506.13613)  
