@@ -765,37 +765,51 @@ Since the target mean and variance are known, we can directly examine how close 
 | Number of iterations | 100 |
 | Number of runs | 50 |
 
+We used the same random seeds for both methods to make the comparison more consistent. In each experiment, we varied one factor while keeping the other settings fixed.
+
 ### 8.3 Effects of Step Size
 
-We first compared the two methods at step sizes of 0.01, 0.05, and 0.10, with an initial variance of 0.5.
+We first compared the two methods at step sizes of 0.01, 0.05, and 0.10. The initial variance was fixed at 0.5, and the batch size was 16.
 
 ![Variance trajectories for different step sizes](step_size.png)
 
-*Figure 1. Variance trajectories at different step sizes.*
+*Figure 1. Median variance trajectories at different step sizes. The shaded areas represent the interquartile ranges across 50 runs.*
 
-At a step size of 0.01, neither method reached the target variance within 100 iterations. IBW was closer to the target than MD. When the step size increased to 0.05 or 0.10, both methods approached 1, but IBW did so faster.
+At a step size of 0.01, neither method reached the target variance within 100 iterations. The final median variance was approximately 0.935 for IBW and 0.818 for MD. When the step size increased to 0.05 or 0.10, both methods approached 1, but IBW did so faster.
 
-Within the range we tested, increasing the step size helped both methods converge faster. This does not mean that a larger step size will always work better, as the examples in Section 7 illustrate.
+Within the range we tested, increasing the step size helped both methods approach the target variance faster. This does not mean that a larger step size will always work better, as the examples in Section 7 illustrate.
 
 ### 8.4 Effects of Batch Size
 
-We then compared batch sizes of 4, 16, and 64. To measure variability across runs, we calculated the interquartile range (IQR) of the variance estimates at each iteration.
+We then compared batch sizes of 4, 16, and 64, keeping the step size at 0.05 and the initial variance at 0.5. To measure variability across runs, we calculated the interquartile range (IQR) of the variance estimates at each iteration.
 
 ![Interquartile range of variance estimates for different batch sizes](batch_size.png)
 
 *Figure 2. Interquartile range of variance estimates across runs.*
 
-For both methods, the variance estimates fluctuated more across runs when the batch size was small. The difference was particularly noticeable in the early iterations. At iteration 10, MD had a smaller IQR than IBW for all three batch sizes.
+For both methods, the variance estimates fluctuated more across runs when the batch size was small. The difference was particularly noticeable in the early iterations.
+
+The following table shows the IQR at iteration 10.
+
+| Batch size | IBW | MD |
+|---|---:|---:|
+| 4 | 0.1488 | 0.0795 |
+| 16 | 0.1018 | 0.0561 |
+| 64 | 0.0445 | 0.0295 |
+
+Increasing the batch size reduced the variability for both methods. MD also had a smaller IQR than IBW at iteration 10 for all three batch sizes.
 
 ### 8.5 Effects of Initial Variance
 
-Next, we changed the initial variance to 0.1, 0.5, and 2.0 to see how the methods behaved when starting below or above the target variance.
+Next, we changed the initial variance to 0.1, 0.5, and 2.0 to see how the methods behaved when starting below or above the target variance. The step size was fixed at 0.05, and the batch size was 16.
 
 ![Median variance trajectories for different initial variances](initial_variance.png)
 
 *Figure 3. Median variance trajectories from three initial values.*
 
 Both methods approached the target variance of 1 from all three starting values. As shown in Figure 3, IBW generally needed fewer iterations to get close to the target, while MD moved toward it more gradually.
+
+These results suggest that both methods can handle different initial variances under the experimental settings considered here.
 
 ### 8.6 Stationarity Analysis
 
@@ -805,7 +819,16 @@ $$
 \mathcal{R}(m,v)=m^2+\frac{v}{2}\left(1-\frac{1}{v}\right)^2.
 $$
 
-We calculated the time-averaged residual for each run and took the median across runs. A smaller residual indicates better empirical stationarity performance.
+We calculated the time-averaged residual for each run:
+
+$$
+\overline{\mathcal{R}}_T=
+\frac{1}{T}\sum_{k=0}^{T-1}\mathcal{R}(m_k,v_k).
+$$
+
+We then took the median across 50 runs. A smaller residual indicates better empirical stationarity performance.
+
+In this experiment, the initial mean was 2, the initial variance was 0.5, the step size was 0.05, and the batch size was 16.
 
 ![Median time-averaged stationarity residual](stationarity.png)
 
@@ -816,11 +839,35 @@ We calculated the time-averaged residual for each run and took the median across
 | Initial residual | 4.2500 | 4.2500 |
 | Median time-averaged residual after 100 iterations | 0.4226 | 0.4329 |
 
-The residual started at 4.2500 and decreased considerably for both methods. After 100 iterations, the median time-averaged residual was 0.4226 for IBW and 0.4329 for MD. The two curves in Figure 4 are almost identical, so we did not observe much difference in their stationarity performance.
+The time-averaged residual started at 4.2500 and decreased considerably for both methods. After 100 iterations, it reached a median of 0.4226 for IBW and 0.4329 for MD.
+
+The two curves in Figure 4 are almost identical. Although IBW approached the target variance faster in the previous experiments, we did not observe much difference in the stationarity performance of the two methods.
 
 ### 8.7 Two-Component Gaussian Mixture Experiments
 
-Finally, we moved from a single Gaussian to a mixture with two components. We examined parameter recovery and recorded the minimum and maximum variances observed during the experiments.
+Finally, we moved from a single Gaussian to a mixture with two components. The target distribution was an equal-weight Gaussian mixture:
+
+$$
+\pi(x)=\frac{1}{2}\mathcal{N}(x;-2,1)
++\frac{1}{2}\mathcal{N}(x;2,1).
+$$
+
+The target component means were -2 and 2, and both target variances were 1.
+
+The experimental settings are listed below.
+
+| Parameter | Value |
+|---|---|
+| Target component means | -2, 2 |
+| Target component variances | 1, 1 |
+| Initial component means | -1, 1 |
+| Initial component variances | 0.5, 0.5 |
+| Step size | 0.05 |
+| Monte Carlo batch size per component | 16 |
+| Number of iterations | 100 |
+| Number of runs | 50 |
+
+We examined parameter recovery and recorded the minimum and maximum variances observed during the experiments. A run was considered successful if all component means and variances were within 0.05 of their target values after 100 iterations, with the component means matched by their order.
 
 | Metric | IBW | MD |
 |---|---:|---:|
@@ -829,17 +876,25 @@ Finally, we moved from a single Gaussian to a mixture with two components. We ex
 | Minimum variance | 0.5000 | 0.5000 |
 | Maximum variance | 1.1525 | 1.0081 |
 
-Both methods recovered the target parameters in all 50 runs. We did not observe variance collapse or explosion. However, the maximum variance was higher for IBW than for MD (1.1525 compared with 1.0081). MD also had a slightly smaller median maximum parameter error.
+Both methods recovered the target parameters in all 50 runs. We did not observe variance collapse or explosion.
+
+However, the maximum variance was higher for IBW than for MD (1.1525 compared with 1.0081). This indicates that IBW produced a larger temporary overshoot in these experiments. MD also had a slightly smaller median maximum parameter error.
 
 ### 8.8 Findings and Limitations
 
 In our single-Gaussian experiments, IBW generally approached the target variance faster. MD showed less variability across runs at iteration 10 in the batch-size comparison and less variance overshoot in the two-component experiment. Both methods performed similarly in terms of stationarity and successfully recovered the mixture parameters.
 
-These conclusions are based on the settings we tested. We cannot conclude that either method is stable for every step size, initial value, or target distribution. In particular, the absence of variance collapse in 50 runs does not rule out rare unstable updates.
+These conclusions are based on the settings we tested. We only considered one-dimensional Gaussian targets with one or two components. The results may differ for higher-dimensional distributions or mixtures with more components.
+
+We cannot conclude that either method is stable for every step size, initial value, or target distribution. In particular, the absence of variance collapse in 50 runs does not rule out rare unstable updates. Further theoretical analysis is needed to establish general stochastic optimization guarantees.
 
 ### 8.9 Python Implementation and Reproducibility
 
-We used ChatGPT to help implement the two algorithms in Python and design the experiments. We checked the numerical outputs against hand calculations and known analytical results.
+We used ChatGPT to help implement the two algorithms in Python and design the experiments.
+
+Before running the simulations, we checked the single-Gaussian updates against hand calculations. For the two-component mixture, we also compared the implemented mixture score with its analytical expression at five points.
+
+We used the same random seeds for IBW and MD so that both methods received the same sequences of standard normal draws in each comparison.
 
 The code and experimental outputs are available in our [Python notebook](https://github.com/jiawenzhao0401-jz1262/q16-gaussian-mixture-vi/blob/main/notebooks/numerical_experiments.ipynb).
 
