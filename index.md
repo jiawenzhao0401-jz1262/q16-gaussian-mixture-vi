@@ -738,8 +738,114 @@ Our analysis of IBW and MD variance-update methods revealed several findings abo
 The analysis of IBW and MD demonstrates that the two methods show different variance-stability properties. While IBW can reach exactly zero under certain conditions, MD preserves positivity for finite updates but may still produce extremely small or large variances. These findings demonstrate why additional assumptions and mathematical analysis are necessary to establish convergence and variance-boundedness guarantees for the full stochastic Gaussian-mixture algorithms. 
 
 ---
+## 8. Implementation and Numerical Experiments
 
-## 8. Project Organization and Team Contributions
+### 8.1 Experimental Objectives
+
+After examining the variance update rules in Section 7, we implemented IBW and MD in Python to see how they behave when the gradients are estimated by Monte Carlo sampling. We focused on three factors: step size, batch size, and initial variance. We also compared the stationarity residuals of the two methods and tested them on a Gaussian mixture with two components.
+
+### 8.2 Experimental Setup
+
+We started with a standard normal target and a single Gaussian approximation:
+
+$$
+\pi(x)=\mathcal{N}(0,1),\qquad q(x)=\mathcal{N}(m,v).
+$$
+
+Since the target mean and variance are known, we can directly examine how close the estimated parameters are to their target values. The settings used in the single-Gaussian experiments are listed below.
+
+| Parameter | Value |
+|---|---|
+| Target mean | 0 |
+| Target variance | 1 |
+| Initial mean | 2 |
+| Initial variance | 0.1, 0.5, 2.0 |
+| Step size | 0.01, 0.05, 0.10 |
+| Monte Carlo batch size | 4, 16, 64 |
+| Number of iterations | 100 |
+| Number of runs | 50 |
+
+### 8.3 Effects of Step Size
+
+We first compared the two methods at step sizes of 0.01, 0.05, and 0.10, with an initial variance of 0.5.
+
+![Variance trajectories for different step sizes](figures/step_size.png)
+
+*Figure 1. Variance trajectories at different step sizes.*
+
+At a step size of 0.01, neither method reached the target variance within 100 iterations. IBW was closer to the target than MD. When the step size increased to 0.05 or 0.10, both methods approached 1, but IBW did so faster.
+
+Within the range we tested, increasing the step size helped both methods converge faster. This does not mean that a larger step size will always work better, as the examples in Section 7 illustrate.
+
+### 8.4 Effects of Batch Size
+
+We then compared batch sizes of 4, 16, and 64. To measure variability across runs, we calculated the interquartile range (IQR) of the variance estimates at each iteration.
+
+![Interquartile range of variance estimates for different batch sizes](figures/batch_size.png)
+
+*Figure 2. Interquartile range of variance estimates across runs.*
+
+For both methods, the variance estimates fluctuated more across runs when the batch size was small. The difference was particularly noticeable in the early iterations. At iteration 10, MD had a smaller IQR than IBW for all three batch sizes.
+
+### 8.5 Effects of Initial Variance
+
+Next, we changed the initial variance to 0.1, 0.5, and 2.0 to see how the methods behaved when starting below or above the target variance.
+
+![Median variance trajectories for different initial variances](figures/initial_variance.png)
+
+*Figure 3. Median variance trajectories from three initial values.*
+
+Both methods approached the target variance of 1 from all three starting values. As shown in Figure 3, IBW generally needed fewer iterations to get close to the target, while MD moved toward it more gradually.
+
+### 8.6 Stationarity Analysis
+
+We also examined the joint stationarity residual. For the single-Gaussian model, the residual takes the following form:
+
+$$
+\mathcal{R}(m,v)=m^2+\frac{v}{2}\left(1-\frac{1}{v}\right)^2.
+$$
+
+We calculated the time-averaged residual for each run and took the median across runs. A smaller residual indicates better empirical stationarity performance.
+
+![Median time-averaged stationarity residual](figures/stationarity.png)
+
+*Figure 4. Median time-averaged stationarity residual.*
+
+| Metric | IBW | MD |
+|---|---:|---:|
+| Initial residual | 4.2500 | 4.2500 |
+| Median time-averaged residual after 100 iterations | 0.4226 | 0.4329 |
+
+The residual started at 4.2500 and decreased considerably for both methods. After 100 iterations, the median time-averaged residual was 0.4226 for IBW and 0.4329 for MD. The two curves in Figure 4 are almost identical, so we did not observe much difference in their stationarity performance.
+
+### 8.7 Two-Component Gaussian Mixture Experiments
+
+Finally, we moved from a single Gaussian to a mixture with two components. We examined parameter recovery and recorded the minimum and maximum variances observed during the experiments.
+
+| Metric | IBW | MD |
+|---|---:|---:|
+| Successful parameter recovery | 50/50 | 50/50 |
+| Median maximum parameter error | 0.0105 | 0.0074 |
+| Minimum variance | 0.5000 | 0.5000 |
+| Maximum variance | 1.1525 | 1.0081 |
+
+Both methods recovered the target parameters in all 50 runs. We did not observe variance collapse or explosion. However, the maximum variance was higher for IBW than for MD (1.1525 compared with 1.0081). MD also had a slightly smaller median maximum parameter error.
+
+### 8.8 Findings and Limitations
+
+In our single-Gaussian experiments, IBW generally approached the target variance faster. MD showed less variability across runs at iteration 10 in the batch-size comparison and less variance overshoot in the two-component experiment. Both methods performed similarly in terms of stationarity and successfully recovered the mixture parameters.
+
+These conclusions are based on the settings we tested. We cannot conclude that either method is stable for every step size, initial value, or target distribution. In particular, the absence of variance collapse in 50 runs does not rule out rare unstable updates.
+
+### 8.9 Python Implementation and Reproducibility
+
+We used ChatGPT to help implement the two algorithms in Python and design the experiments. We checked the numerical outputs against hand calculations and known analytical results.
+
+The code and experimental outputs are available in our [Python notebook](https://github.com/jiawenzhao0401-jz1262/q16-gaussian-mixture-vi/blob/main/notebooks/numerical_experiments.ipynb).
+
+---
+
+## 9. Project Organization and Team Contributions
 
 The project is divided into two complementary parts.
 
@@ -769,7 +875,7 @@ The results of Phase 2 will be incorporated into the final project documentation
 
 ---
 
-## 9. Planned Research Document Structure
+## 10. Planned Research Document Structure
 
 The final research document and project website will follow a consistent structure:
 
@@ -786,7 +892,7 @@ Sections 1–5 establish the motivation and theoretical context. Sections 6–8 
 
 ---
 
-## 10. References
+## 11. References
 
 1. Petit-Talamon, M., Lambert, M., & Korba, A. (2025). **Variational Inference with Mixtures of Isotropic Gaussians.** *Advances in Neural Information Processing Systems (NeurIPS 2025).*  
    [arXiv:2506.13613](https://arxiv.org/abs/2506.13613)  
