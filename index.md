@@ -769,7 +769,7 @@ Since the target mean and variance are known, we can directly examine how close 
 
 We first compared the two methods at step sizes of 0.01, 0.05, and 0.10, with an initial variance of 0.5.
 
-![Variance trajectories for different step sizes](figures/step_size.png)
+![Variance trajectories for different step sizes](step_size.png)
 
 *Figure 1. Variance trajectories at different step sizes.*
 
@@ -781,7 +781,7 @@ Within the range we tested, increasing the step size helped both methods converg
 
 We then compared batch sizes of 4, 16, and 64. To measure variability across runs, we calculated the interquartile range (IQR) of the variance estimates at each iteration.
 
-![Interquartile range of variance estimates for different batch sizes](figures/batch_size.png)
+![Interquartile range of variance estimates for different batch sizes](batch_size.png)
 
 *Figure 2. Interquartile range of variance estimates across runs.*
 
@@ -791,7 +791,7 @@ For both methods, the variance estimates fluctuated more across runs when the ba
 
 Next, we changed the initial variance to 0.1, 0.5, and 2.0 to see how the methods behaved when starting below or above the target variance.
 
-![Median variance trajectories for different initial variances](figures/initial_variance.png)
+![Median variance trajectories for different initial variances](initial_variance.png)
 
 *Figure 3. Median variance trajectories from three initial values.*
 
@@ -807,7 +807,7 @@ $$
 
 We calculated the time-averaged residual for each run and took the median across runs. A smaller residual indicates better empirical stationarity performance.
 
-![Median time-averaged stationarity residual](figures/stationarity.png)
+![Median time-averaged stationarity residual](stationarity.png)
 
 *Figure 4. Median time-averaged stationarity residual.*
 
