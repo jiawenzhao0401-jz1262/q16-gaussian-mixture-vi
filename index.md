@@ -455,8 +455,8 @@ We assume $V\in C^2(\mathbb R^d)$ and that there exist constants $L>0$, $a_V>0$,
 
 $$
 \begin{aligned}
-\|\nabla^2 V(x)\|_{\mathrm{op}}&\leq L,\\
-V(x)&\geq \frac{a_V}{2}\|x\|^2-b_V,
+\lVert \nabla^2 V(x)\rVert _{\mathrm{op}}&\leq L,\\
+V(x)&\geq \frac{a_V}{2}\lVert x\rVert ^2-b_V,
 \qquad x\in\mathbb R^d.
 \end{aligned}
 $$
@@ -473,7 +473,7 @@ $$
 We measure joint stationarity by
 
 $$
-\mathcal R(\phi)=\frac1N\sum_{j=1}^N\|g_j(\phi)\|^2
+\mathcal R(\phi)=\frac1N\sum_{j=1}^N\lVert g_j(\phi)\rVert ^2
 +\frac d{2N}\sum_{j=1}^N \epsilon_j h_j(\phi)^2.
 $$
 
@@ -489,7 +489,7 @@ Thus the residual is equivalent to that squared norm up to positive constants on
 Our deterministic goals are uniform stability and approximate stationarity for a prescribed residual tolerance $\delta_{\mathcal R}>0$:
 
 $$
-\|m_{j,t}\|\leq M,\qquad 0<\underline{\epsilon}\leq \epsilon_{j,t}\leq\overline{\epsilon}<\infty,
+\lVert m_{j,t}\rVert \leq M,\qquad 0<\underline{\epsilon}\leq \epsilon_{j,t}\leq\overline{\epsilon}<\infty,
 $$
 
 $$
@@ -505,18 +505,18 @@ The bounds $\underline{\epsilon}$ and $\overline{\epsilon}$ correspond to the va
 Under the assumptions above, there is a constant $C$ independent of $\phi$ such that
 
 $$
-F(\phi)\geq\frac{a_V}{2N}\sum_{j=1}^N\|m_j\|^2
+F(\phi)\geq\frac{a_V}{2N}\sum_{j=1}^N\lVert m_j\rVert ^2
 +\frac d{2N}\sum_{j=1}^N(a_V\epsilon_j-\log \epsilon_j)+C.
 $$
 
-The terms $\|m_j\|^2$, $a_V\epsilon_j$, and $-\log \epsilon_j$ respectively control mean divergence, variance growth, and variance collapse within a bounded KL sublevel set.
+The terms $\lVert m_j\rVert ^2$, $a_V\epsilon_j$, and $-\log \epsilon_j$ respectively control mean divergence, variance growth, and variance collapse within a bounded KL sublevel set.
 
 **Proof of the KL lower bound**
 
 The quadratic lower bound on $V$ and the second moment of a Gaussian imply
 
 $$
-\mathbb E_{q_\phi}[V(X)]\geq\frac{a_V}{2N}\sum_{j=1}^N(\|m_j\|^2+d\epsilon_j)-b_V.
+\mathbb E_{q_\phi}[V(X)]\geq\frac{a_V}{2N}\sum_{j=1}^N(\lVert m_j\rVert ^2+d\epsilon_j)-b_V.
 $$
 
 Write $q_j(x)=\mathcal N(x;m_j,\epsilon_j I_d)$. Since $q_\phi(x)\geq q_j(x)/N$, we have $\log q_\phi(x)\geq\log q_j(x)-\log N$. Hence
@@ -540,7 +540,7 @@ $$
 For every finite $c$, the KL sublevel set
 
 $$
-\mathcal S_c=\{\phi\in\Phi:F(\phi)\leq c\}
+\mathcal S_c=\lbrace \phi\in\Phi:F(\phi)\leq c\rbrace 
 $$
 
 is compact, with uniformly bounded means and variances bounded away from zero and infinity.
@@ -551,7 +551,7 @@ Let $\psi(\epsilon)=a_V\epsilon-\log \epsilon$. Then $\psi(\epsilon)\to+\infty$ 
 
 $$
 \begin{aligned}
-&\frac{a_V}{2N}\sum_j\|m_j\|^2
+&\frac{a_V}{2N}\sum_j\lVert m_j\rVert ^2
 +\frac d{2N}\sum_j(\psi(\epsilon_j)-\psi_{\min})\\
 &\qquad\leq c-C-\frac d2\psi_{\min}.
 \end{aligned}
@@ -563,7 +563,7 @@ $$
 \mathcal K=\overline B_M(0)^N\times[\underline{\epsilon},\overline{\epsilon}]^N\subset\Phi.
 $$
 
-On this box the mixture density is continuous in the parameters and has a uniform Gaussian upper envelope. Both $|\log q_\phi(x)|$ and $|V(x)|$ are bounded by a constant times $1+\|x\|^2$ (the latter by bounded Hessian). Dominated convergence implies continuity of $F$ on $\mathcal K$. Therefore $\mathcal S_c$ is a closed subset of a compact set, and hence compact.
+On this box the mixture density is continuous in the parameters and has a uniform Gaussian upper envelope. Both $\lvert \log q_\phi(x)\rvert $ and $\lvert V(x)\rvert $ are bounded by a constant times $1+\lVert x\rVert ^2$ (the latter by bounded Hessian). Dominated convergence implies continuity of $F$ on $\mathcal K$. Therefore $\mathcal S_c$ is a closed subset of a compact set, and hence compact.
 
 Compactness alone does not establish trajectory stability. We must also show that the updates remain in the initial sublevel set.
 
@@ -576,7 +576,7 @@ For exact gradients, write $g_{j,t}=g_j(\phi_t)$ and $h_{j,t}=h_j(\phi_t)$. Both
 With $s_j=\sqrt{\epsilon_j}$ and $\widetilde F_{\mathrm{IBW}}(m,s)=F(m,s^2)$ (componentwise square), the variance update gives
 
 $$
-s_{j,t+1}=s_{j,t}|1-\gamma h_{j,t}|.
+s_{j,t+1}=s_{j,t}\lvert 1-\gamma h_{j,t}\rvert .
 $$
 
 When $1-\gamma h_{j,t}>0$, this becomes
@@ -620,7 +620,7 @@ $$
 
 **Local smoothness and step size**
 
-On compact parameter regions with positive variance bounds, the first two parameter derivatives of the Gaussian mixture density are bounded by polynomial multiples of the mixture density. The Gaussian envelope and the quadratic bound on $|\log q_\phi|+|V|$ dominate the derivative integrands, including the Hessian term $(\nabla q_\phi)(\nabla q_\phi)^\top/q_\phi$. Differentiation under the integral gives $F\in C^2(\Phi)$. The transformed objectives are therefore twice continuously differentiable.
+On compact parameter regions with positive variance bounds, the first two parameter derivatives of the Gaussian mixture density are bounded by polynomial multiples of the mixture density. The Gaussian envelope and the quadratic bound on $\lvert \log q_\phi\rvert +\lvert V\rvert $ dominate the derivative integrands, including the Hessian term $(\nabla q_\phi)(\nabla q_\phi)^\top/q_\phi$. Differentiation under the integral gives $F\in C^2(\Phi)$. The transformed objectives are therefore twice continuously differentiable.
 
 The transformed image of $\mathcal S_{c_0}$ is compact. Choose a compact convex neighborhood within the transformed domain containing that image in its interior. The transformed gradient is Lipschitz there, with some constant $L_{\mathrm{loc}}>0$. The candidate update directions are uniformly bounded on the transformed sublevel set. A sufficiently small fixed step size thus keeps each candidate update inside the neighborhood, preserving positive square-root coordinates for IBW. This does not require assuming that the next iterate already lies in the initial sublevel set.
 
@@ -632,7 +632,7 @@ $$
 \begin{aligned}
 \widetilde F(z_{t+1})\leq{}&\widetilde F(z_t)
 +\langle\nabla\widetilde F(z_t),\Delta z_t\rangle\\
-&+\frac{L_{\mathrm{loc}}}{2}\|\Delta z_t\|^2.
+&+\frac{L_{\mathrm{loc}}}{2}\lVert \Delta z_t\rVert ^2.
 \end{aligned}
 $$
 
@@ -641,7 +641,7 @@ The coordinate identities give the first-order contributions
 $$
 \begin{aligned}
 \langle\nabla\widetilde F_{\mathrm{IBW}},\Delta z_t\rangle
-&=-\gamma\left(\frac1N\sum_j\|g_{j,t}\|^2+\frac dN\sum_j \epsilon_{j,t}h_{j,t}^2\right)\\
+&=-\gamma\left(\frac1N\sum_j\lVert g_{j,t}\rVert ^2+\frac dN\sum_j \epsilon_{j,t}h_{j,t}^2\right)\\
 &\leq-\gamma\mathcal R(\phi_t),\\
 \langle\nabla\widetilde F_{\mathrm{MD}},\Delta z_t\rangle
 &=-\gamma\mathcal R(\phi_t).
@@ -652,8 +652,8 @@ All gradients above are evaluated at $z_t$. For the squared step lengths,
 
 $$
 \begin{aligned}
-\|\Delta z_t^{\mathrm{IBW}}\|^2&=\gamma^2\sum_j(\|g_{j,t}\|^2+\epsilon_{j,t}h_{j,t}^2),\\
-\|\Delta z_t^{\mathrm{MD}}\|^2&=\gamma^2\sum_j(\|g_{j,t}\|^2+h_{j,t}^2).
+\lVert \Delta z_t^{\mathrm{IBW}}\rVert ^2&=\gamma^2\sum_j(\lVert g_{j,t}\rVert ^2+\epsilon_{j,t}h_{j,t}^2),\\
+\lVert \Delta z_t^{\mathrm{MD}}\rVert ^2&=\gamma^2\sum_j(\lVert g_{j,t}\rVert ^2+h_{j,t}^2).
 \end{aligned}
 $$
 
@@ -694,8 +694,8 @@ For Monte Carlo gradients, write $\widehat g_j=g_j+\xi_j$ and $\widehat h_j=h_j+
 
 $$
 \begin{aligned}
-\mathbb E[\|\xi_j\|^2\mid\phi]&\leq\frac{C_g}{B},\\
-\mathbb E[|\zeta_j|^2\mid\phi]&\leq\frac{C_h}{B}.
+\mathbb E[\lVert \xi_j\rVert ^2\mid\phi]&\leq\frac{C_g}{B},\\
+\mathbb E[\lvert \zeta_j\rvert ^2\mid\phi]&\leq\frac{C_h}{B}.
 \end{aligned}
 $$
 
@@ -713,18 +713,18 @@ These obstacles prevent a direct extension of the deterministic proof and motiva
 To accommodate stochastic fluctuations, introduce a larger compact KL sublevel set
 
 $$
-\mathcal S_{c_1}=\{\phi\in\Phi:F(\phi)\leq c_1\},\qquad c_1>c_0.
+\mathcal S_{c_1}=\lbrace \phi\in\Phi:F(\phi)\leq c_1\rbrace ,\qquad c_1>c_0.
 $$
 
 Define the first exit time
 
 $$
-\tau=\inf\{t\geq0:\phi_t\notin\mathcal S_{c_1}\},
+\tau=\inf\lbrace t\geq0:\phi_t\notin\mathcal S_{c_1}\rbrace ,
 $$
 
 with $\inf\emptyset=+\infty$. For $t$ strictly before $\tau$, iterates stay in the compact region, where uniform local bounds are available under the preceding assumptions.
 
-![Conceptual illustration of the localization strategy](localization-aligned.png)
+![Conceptual illustration of the localization strategy](localization.peng)
 
 *Figure: The blue and green regions represent the initial and enlarged KL sublevel sets, respectively. The blue trajectory represents exact-gradient updates, the orange trajectory represents stochastic updates, and the red point illustrates the first exit at iteration $\tau$. This is a conceptual illustration, not a simulation result.*
 
@@ -760,12 +760,6 @@ This would guarantee both stability and approximate stationarity over the finite
 - The full stochastic high-probability guarantee remains unresolved. The relationship between step size, batch size, and iteration horizon requires further study.
 
 Route B examines the variance-update behavior underlying these stability concerns through simplified examples, using $v$ to denote the scalar variance $\epsilon_j$.
-
-
-
-
-
-
 
 ---
 ## 8. Variance Dynamics and Counterexamples (Route B)
