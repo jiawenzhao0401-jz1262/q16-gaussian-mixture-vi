@@ -724,7 +724,7 @@ $$
 
 with $\inf\emptyset=+\infty$. For $t$ strictly before $\tau$, iterates stay in the compact region, where uniform local bounds are available under the preceding assumptions.
 
-![Conceptual illustration of the localization strategy](localization.peng)
+![Conceptual illustration of the localization strategy](localization.jpeg)
 
 *Figure: The blue and green regions represent the initial and enlarged KL sublevel sets, respectively. The blue trajectory represents exact-gradient updates, the orange trajectory represents stochastic updates, and the red point illustrates the first exit at iteration $\tau$. This is a conceptual illustration, not a simulation result.*
 
