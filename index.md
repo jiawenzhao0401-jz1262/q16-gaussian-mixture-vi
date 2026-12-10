@@ -432,11 +432,347 @@ Addressing this gap would improve our understanding of when geometry-informed st
 In particular, theoretical stability results would help clarify whether the empirical advantages of isotropic Gaussian-mixture variational inference are supported by guarantees beyond the special cases already covered in the literature.
 
 ---
-## 7. Variance Dynamics and Counterexamples (Route B)
+## 7. Theoretical Analysis (Route A)
+
+We investigate stability and approximate first-order stationarity for the joint mean–variance updates of IBW and MD. We first establish guarantees for exact gradients, then examine the obstacles to extending them to Monte Carlo updates.
+
+### 7.1 Assumptions and Stationarity Residual
+
+Following Sections 2–4, write $\phi=(m_1,\ldots,m_N,\epsilon_1,\ldots,\epsilon_N)$ and $\Phi=(\mathbb R^d)^N\times(0,\infty)^N$. Recall the objective
+
+$$
+\begin{aligned}
+F(\phi)&=D_{\mathrm{KL}}(q_\phi\Vert\pi)\\
+&=\mathbb E_{q_\phi}[V(X)]-H(q_\phi)+\log Z_V.
+\end{aligned}
+$$
+
+where $H(q)=-\int q(x)\log q(x)\,dx$ and $Z_V=\int e^{-V(x)}\,dx$.
+
+**Assumptions on the target potential**
+
+We assume $V\in C^2(\mathbb R^d)$ and that there exist constants $L>0$, $a_V>0$, and $b_V\geq0$ such that
+
+$$
+\begin{aligned}
+\|\nabla^2 V(x)\|_{\mathrm{op}}&\leq L,\\
+V(x)&\geq \frac{a_V}{2}\|x\|^2-b_V,
+\qquad x\in\mathbb R^d.
+\end{aligned}
+$$
+
+The subscripts on $a_V,b_V$ distinguish the potential constants from the variance bounds in Section 4.2. These assumptions do not require convexity of $V$. The quadratic lower bound ensures $Z_V<\infty$.
+
+Define the normalized gradients
+
+$$
+g_j(\phi)=N\nabla_{m_j}F(\phi),\qquad
+h_j(\phi)=\frac{2N}{d}\frac{\partial F(\phi)}{\partial \epsilon_j}.
+$$
+
+We measure joint stationarity by
+
+$$
+\mathcal R(\phi)=\frac1N\sum_{j=1}^N\|g_j(\phi)\|^2
++\frac d{2N}\sum_{j=1}^N \epsilon_j h_j(\phi)^2.
+$$
+
+Since every $\epsilon_j>0$, $\mathcal R(\phi)=0$ if and only if $\nabla F(\phi)=0$. On any region with $0<\underline{\epsilon}\leq\epsilon_j\leq\overline{\epsilon}<\infty$, the residual controls the squared Euclidean gradient norm used in Section 4.2:
+
+$$
+\mathcal{R}(\phi)\geq \kappa\lVert\nabla F(\phi)\rVert^2,
+\qquad \kappa=\min\left(N,\frac{2N\underline{\epsilon}}{d}\right)>0.
+$$
+
+Thus the residual is equivalent to that squared norm up to positive constants on such a region. Its weighting arises naturally from the descent analysis below.
+
+Our deterministic goals are uniform stability and approximate stationarity for a prescribed residual tolerance $\delta_{\mathcal R}>0$:
+
+$$
+\|m_{j,t}\|\leq M,\qquad 0<\underline{\epsilon}\leq \epsilon_{j,t}\leq\overline{\epsilon}<\infty,
+$$
+
+$$
+\frac1T\sum_{t=0}^{T-1}\mathcal R(\phi_t)\leq\delta_{\mathcal R}.
+$$
+
+The bounds $\underline{\epsilon}$ and $\overline{\epsilon}$ correspond to the variance bounds $a$ and $b$ in Section 4.2. The second condition guarantees a residual at most $\delta_{\mathcal R}$ for at least one iterate, rather than global optimality. To recover the average squared-gradient accuracy $\delta$ in Section 4.2, one may choose $\delta_{\mathcal R}=\kappa\delta$ using the variance lower bound on the relevant compact region.
+
+### 7.2 Compactness of KL Sublevel Sets
+
+**Lemma (KL lower bound)**
+
+Under the assumptions above, there is a constant $C$ independent of $\phi$ such that
+
+$$
+F(\phi)\geq\frac{a_V}{2N}\sum_{j=1}^N\|m_j\|^2
++\frac d{2N}\sum_{j=1}^N(a_V\epsilon_j-\log \epsilon_j)+C.
+$$
+
+The terms $\|m_j\|^2$, $a_V\epsilon_j$, and $-\log \epsilon_j$ respectively control mean divergence, variance growth, and variance collapse within a bounded KL sublevel set.
+
+**Proof of the KL lower bound**
+
+The quadratic lower bound on $V$ and the second moment of a Gaussian imply
+
+$$
+\mathbb E_{q_\phi}[V(X)]\geq\frac{a_V}{2N}\sum_{j=1}^N(\|m_j\|^2+d\epsilon_j)-b_V.
+$$
+
+Write $q_j(x)=\mathcal N(x;m_j,\epsilon_j I_d)$. Since $q_\phi(x)\geq q_j(x)/N$, we have $\log q_\phi(x)\geq\log q_j(x)-\log N$. Hence
+
+$$
+\begin{aligned}
+H(q_\phi)&=-\frac1N\sum_j\int q_j(x)\log q_\phi(x)\,dx\\
+&\leq\frac1N\sum_j H(q_j)+\log N\\
+&=\frac d{2N}\sum_j\log \epsilon_j+\frac d2\log(2\pi e)+\log N.
+\end{aligned}
+$$
+
+Substituting the energy and entropy bounds into the KL decomposition proves the lemma with
+
+$$
+C=\log Z_V-b_V-\log N-\frac d2\log(2\pi e).
+$$
+
+**Proposition (Compactness)**
+
+For every finite $c$, the KL sublevel set
+
+$$
+\mathcal S_c=\{\phi\in\Phi:F(\phi)\leq c\}
+$$
+
+is compact, with uniformly bounded means and variances bounded away from zero and infinity.
+
+**Proof of compactness**
+
+Let $\psi(\epsilon)=a_V\epsilon-\log \epsilon$. Then $\psi(\epsilon)\to+\infty$ both as $\epsilon\to0^+$ and as $\epsilon\to\infty$, and its minimum is $\psi_{\min}=1+\log a_V$. For $\phi\in\mathcal S_c$, the lemma gives
+
+$$
+\begin{aligned}
+&\frac{a_V}{2N}\sum_j\|m_j\|^2
++\frac d{2N}\sum_j(\psi(\epsilon_j)-\psi_{\min})\\
+&\qquad\leq c-C-\frac d2\psi_{\min}.
+\end{aligned}
+$$
+
+Every term on the left is nonnegative. Consequently, each mean is bounded and each variance lies in a compact interval $[\underline{\epsilon},\overline{\epsilon}]\subset(0,\infty)$. Thus $\mathcal S_c$ lies inside a compact parameter box
+
+$$
+\mathcal K=\overline B_M(0)^N\times[\underline{\epsilon},\overline{\epsilon}]^N\subset\Phi.
+$$
+
+On this box the mixture density is continuous in the parameters and has a uniform Gaussian upper envelope. Both $|\log q_\phi(x)|$ and $|V(x)|$ are bounded by a constant times $1+\|x\|^2$ (the latter by bounded Hessian). Dominated convergence implies continuity of $F$ on $\mathcal K$. Therefore $\mathcal S_c$ is a closed subset of a compact set, and hence compact.
+
+Compactness alone does not establish trajectory stability. We must also show that the updates remain in the initial sublevel set.
+
+### 7.3 Coordinate Transformations for IBW and MD
+
+For exact gradients, write $g_{j,t}=g_j(\phi_t)$ and $h_{j,t}=h_j(\phi_t)$. Both methods use $m_{j,t+1}=m_{j,t}-\gamma g_{j,t}$, together with the variance updates reviewed in Section 3.5.
+
+**Isotropic Bures–Wasserstein (IBW)**
+
+With $s_j=\sqrt{\epsilon_j}$ and $\widetilde F_{\mathrm{IBW}}(m,s)=F(m,s^2)$ (componentwise square), the variance update gives
+
+$$
+s_{j,t+1}=s_{j,t}|1-\gamma h_{j,t}|.
+$$
+
+When $1-\gamma h_{j,t}>0$, this becomes
+
+$$
+s_{j,t+1}=s_{j,t}-\gamma s_{j,t}h_{j,t}.
+$$
+
+The chain rule yields
+
+$$
+\frac{\partial\widetilde F_{\mathrm{IBW}}}{\partial s_j}
+=2s_j\frac{\partial F}{\partial \epsilon_j}=\frac dN s_j h_j.
+$$
+
+Thus, on the positive branch, IBW is a scaled gradient step with variance-coordinate scaling $N/d$ and mean scaling $N$.
+
+**Entropic Mirror Descent (MD)**
+
+With $u_j=\log \epsilon_j$ and $\widetilde F_{\mathrm{MD}}(m,u)=F(m,e^u)$ (componentwise exponential),
+
+$$
+\begin{aligned}
+u_{j,t+1}&=u_{j,t}-\gamma h_{j,t},\\
+\frac{\partial\widetilde F_{\mathrm{MD}}}{\partial u_j}
+&=\epsilon_j\frac{\partial F}{\partial \epsilon_j}=\frac d{2N}\epsilon_j h_j.
+\end{aligned}
+$$
+
+MD therefore uses the state-dependent variance-coordinate scaling $2N/(d\epsilon_j)$, which is uniformly bounded above and away from zero on compact KL sublevel sets. Its mean scaling is also $N$.
+
+### 7.4 Deterministic Descent and Stationarity
+
+Let $c_0=F(\phi_0)$. For both algorithms, under a sufficiently small fixed step size, we obtain the common descent inequality
+
+$$
+\boxed{F(\phi_{t+1})\leq F(\phi_t)-\frac\gamma2\mathcal R(\phi_t).}
+$$
+
+**Derivation of the deterministic descent inequality**
+
+**Local smoothness and step size**
+
+On compact parameter regions with positive variance bounds, the first two parameter derivatives of the Gaussian mixture density are bounded by polynomial multiples of the mixture density. The Gaussian envelope and the quadratic bound on $|\log q_\phi|+|V|$ dominate the derivative integrands, including the Hessian term $(\nabla q_\phi)(\nabla q_\phi)^\top/q_\phi$. Differentiation under the integral gives $F\in C^2(\Phi)$. The transformed objectives are therefore twice continuously differentiable.
+
+The transformed image of $\mathcal S_{c_0}$ is compact. Choose a compact convex neighborhood within the transformed domain containing that image in its interior. The transformed gradient is Lipschitz there, with some constant $L_{\mathrm{loc}}>0$. The candidate update directions are uniformly bounded on the transformed sublevel set. A sufficiently small fixed step size thus keeps each candidate update inside the neighborhood, preserving positive square-root coordinates for IBW. This does not require assuming that the next iterate already lies in the initial sublevel set.
+
+**One-step descent**
+
+Suppose $\phi_t\in\mathcal S_{c_0}$. Write $z_t=(m_t,s_t)$ for IBW or $z_t=(m_t,u_t)$ for MD, with $\Delta z_t=z_{t+1}-z_t$. By the descent lemma,
+
+$$
+\begin{aligned}
+\widetilde F(z_{t+1})\leq{}&\widetilde F(z_t)
++\langle\nabla\widetilde F(z_t),\Delta z_t\rangle\\
+&+\frac{L_{\mathrm{loc}}}{2}\|\Delta z_t\|^2.
+\end{aligned}
+$$
+
+The coordinate identities give the first-order contributions
+
+$$
+\begin{aligned}
+\langle\nabla\widetilde F_{\mathrm{IBW}},\Delta z_t\rangle
+&=-\gamma\left(\frac1N\sum_j\|g_{j,t}\|^2+\frac dN\sum_j \epsilon_{j,t}h_{j,t}^2\right)\\
+&\leq-\gamma\mathcal R(\phi_t),\\
+\langle\nabla\widetilde F_{\mathrm{MD}},\Delta z_t\rangle
+&=-\gamma\mathcal R(\phi_t).
+\end{aligned}
+$$
+
+All gradients above are evaluated at $z_t$. For the squared step lengths,
+
+$$
+\begin{aligned}
+\|\Delta z_t^{\mathrm{IBW}}\|^2&=\gamma^2\sum_j(\|g_{j,t}\|^2+\epsilon_{j,t}h_{j,t}^2),\\
+\|\Delta z_t^{\mathrm{MD}}\|^2&=\gamma^2\sum_j(\|g_{j,t}\|^2+h_{j,t}^2).
+\end{aligned}
+$$
+
+Since $\epsilon_{j,t}\geq\underline{\epsilon}>0$ on $\mathcal S_{c_0}$, both expressions are bounded above by $C_{\mathrm{step}}\gamma^2\mathcal R(\phi_t)$ for a finite positive constant $C_{\mathrm{step}}$. Substitution yields
+
+$$
+\begin{aligned}
+F(\phi_{t+1})\leq{}& F(\phi_t)\\
+&-\gamma\left(1-\frac{L_{\mathrm{loc}}C_{\mathrm{step}}\gamma}{2}\right)\mathcal R(\phi_t).
+\end{aligned}
+$$
+
+Taking $0<\gamma\leq1/(L_{\mathrm{loc}}C_{\mathrm{step}})$, together with the neighborhood condition, establishes the claimed one-step descent. Both restrictions can be satisfied uniformly on the initial sublevel set.
+
+**Stability**
+
+Since $\mathcal R\geq0$, descent implies $F(\phi_{t+1})\leq F(\phi_t)$. Starting at $\phi_0\in\mathcal S_{c_0}$, induction shows that every iterate remains in $\mathcal S_{c_0}$. Compactness therefore guarantees uniform mean and variance bounds.
+
+**Approximate stationarity**
+
+Summing the descent inequality and using $F(\phi_T)\geq0$ gives
+
+$$
+\frac\gamma2\sum_{t=0}^{T-1}\mathcal R(\phi_t)\leq F(\phi_0)-F(\phi_T)\leq F(\phi_0).
+$$
+
+Consequently,
+
+$$
+\boxed{\frac1T\sum_{t=0}^{T-1}\mathcal R(\phi_t)\leq\frac{2F(\phi_0)}{\gamma T}.}
+$$
+
+For a sufficiently small fixed step size, this is an $\mathcal O(1/T)$ upper bound. The desired residual tolerance is guaranteed whenever $T\geq 2F(\phi_0)/(\gamma\delta_{\mathcal R})$ (with $T$ a positive integer).
+
+### 7.5 Stochastic Convergence Challenges
+
+For Monte Carlo gradients, write $\widehat g_j=g_j+\xi_j$ and $\widehat h_j=h_j+\zeta_j$. Under conditional unbiasedness, $\mathbb E[\xi_j\mid\phi]=0$ and $\mathbb E[\zeta_j\mid\phi]=0$. For estimators averaging $B$ conditionally independent samples with uniformly bounded second moments on a compact parameter region,
+
+$$
+\begin{aligned}
+\mathbb E[\|\xi_j\|^2\mid\phi]&\leq\frac{C_g}{B},\\
+\mathbb E[|\zeta_j|^2\mid\phi]&\leq\frac{C_h}{B}.
+\end{aligned}
+$$
+
+Here $C_g$ and $C_h$ are finite constants independent of $B$. Although the mean-squared errors admit $\mathcal O(1/B)$ upper bounds, several obstacles remain:
+
+- **Loss of monotonic descent:** unbiased gradient estimation does not guarantee that the objective decreases at each iteration.
+- **Unbounded sampling support:** second-moment bounds alone do not give deterministic bounds on individual estimation errors.
+- **Escape from compact regions:** stochastic iterates may leave the region where local smoothness and noise bounds were established.
+- **Nonlinear variance updates:** the squared IBW factor and exponential MD factor can amplify sampling errors.
+
+These obstacles prevent a direct extension of the deterministic proof and motivate localization.
+
+### 7.6 Localization Strategy
+
+To accommodate stochastic fluctuations, introduce a larger compact KL sublevel set
+
+$$
+\mathcal S_{c_1}=\{\phi\in\Phi:F(\phi)\leq c_1\},\qquad c_1>c_0.
+$$
+
+Define the first exit time
+
+$$
+\tau=\inf\{t\geq0:\phi_t\notin\mathcal S_{c_1}\},
+$$
+
+with $\inf\emptyset=+\infty$. For $t$ strictly before $\tau$, iterates stay in the compact region, where uniform local bounds are available under the preceding assumptions.
+
+![Conceptual illustration of the localization strategy](localization-aligned.png)
+
+*Figure: The blue and green regions represent the initial and enlarged KL sublevel sets, respectively. The blue trajectory represents exact-gradient updates, the orange trajectory represents stochastic updates, and the red point illustrates the first exit at iteration $\tau$. This is a conceptual illustration, not a simulation result.*
+
+The proposed analysis consists of four steps:
+
+1. Establish uniform local smoothness and Monte Carlo noise bounds.
+2. Analyze stochastic updates before the first exit.
+3. Control the exit probability $\mathbb P(\tau\leq T)$.
+4. Combine stability and stationarity into a high-probability guarantee.
+
+For prescribed residual tolerance $\delta_{\mathcal R}>0$ and failure probability $\eta\in(0,1)$, the target is to identify conditions on $\gamma$, $B$, and $T$ such that
+
+$$
+\mathbb P\left(\tau>T,\;\frac1T\sum_{t=0}^{T-1}\mathcal R(\phi_t)\leq\delta_{\mathcal R}\right)\geq1-\eta.
+$$
+
+This would guarantee both stability and approximate stationarity over the finite horizon. Choosing $\delta_{\mathcal R}=\kappa\delta$ with $\kappa$ computed from the variance lower bound on $\mathcal S_{c_1}$ would also imply the squared-gradient target in Section 4.2. Controlling the exit probability is challenging because second-moment bounds do not guarantee small individual updates. For example, IBW may approach variance collapse when $1-\gamma\widehat h_{j,t}$ approaches zero, while MD's exponential update can produce very large or very small variances.
+
+**The full high-probability guarantee remains unresolved.** It is a research objective, not an established theorem.
+
+### 7.7 Findings and Limitations
+
+**Key Findings**
+
+1. Compact KL sublevel sets provide uniform bounds on the component means and variances.
+2. The square-root and logarithmic coordinate transformations allow a common descent analysis for IBW and MD.
+3. For exact gradients and a sufficiently small fixed step size, both algorithms are stable and admit an $\mathcal O(1/T)$ upper bound on average stationarity.
+
+**Limitations**
+
+- The analysis requires the stated assumptions on the target potential and a sufficiently small fixed step size. A numerical step-size threshold is not obtained.
+- Approximate first-order stationarity does not imply global optimality.
+- The full stochastic high-probability guarantee remains unresolved. The relationship between step size, batch size, and iteration horizon requires further study.
+
+Route B examines the variance-update behavior underlying these stability concerns through simplified examples, using $v$ to denote the scalar variance $\epsilon_j$.
+
+
+
+
+
+
+
+---
+## 8. Variance Dynamics and Counterexamples (Route B)
 
 This section focuses on analyzing the variance dynamics of the Isotropic Bures-Wasserstein (IBW) and Entropic Mirror Descent (MD) update methods. Using a simplified single-Gaussian model, we investigate how variance stability is affected by different initial variances and step sizes. Numerical examples involving variance collapse, growth, and Monte Carlo sampling are also examined to identify potential instability and limitations of the update methods. 
 
-### 7.1 IBW and MD Variance Update Rules
+### 8.1 IBW and MD Variance Update Rules
 
 **Isotropic Bures-Wasserstein (IBW)**
 
@@ -472,7 +808,7 @@ Even though MD preserves positivity, it does not automatically guarantee that th
 
 **Key Finding:** IBW can reach exactly zero under certain conditions, while MD preserves positive variance for finite updates. However, neither update rule, by itself, guarantees that the variance will remain within a stable range or that the algorithm will converge. 
 
-### 7.2 Single Gaussian Target Analysis
+### 8.2 Single Gaussian Target Analysis
 
 Instead of the full Gaussian-mixture distribution, we consider a simplified single-Gaussian model to better understand the variance-update behavior of IBW and MD, as a single model makes it easier to examine how the variance changes and whether it could collapse to zero or grow too large. 
 
@@ -545,7 +881,7 @@ These conditions near the target variance indicate whether the simplified exact-
 
 **Key Findings:** Both methods can move the variance toward the target under suitable step sizes, but their stability depends on the update method and the learning rate. 
 
-### 7.3 Variance Collapse Counterexample
+### 8.3 Variance Collapse Counterexample
 
 To investigate whether variance-update methods can suffer from variance collapse, we consider a single-Gaussian example with the exact gradient.
 
@@ -596,7 +932,7 @@ Unlike IBW, MD maintains a strictly positive variance because its exponential ad
 
 **Key Finding:** This is a counterexample to the claim that IBW always preserves strictly positive variance for arbitrary positive step sizes. But it does not disprove the convergence guarantee that imposes suitable restrictions on the step size or other assumptions. 
 
-### 7.4 Variance Growth
+### 8.4 Variance Growth
 
 To investigate variance growth, we consider another single-Gaussian example while using the same exact-gradient formula.
 
@@ -652,7 +988,7 @@ Although both methods show an increase in variance, this does not indicate varia
 
 **Key Finding:** Variance growth can be a normal part of approaching the target distribution when the initial variance is below 1. However, larger updates may overshoot the target variance. 
 
-### 7.5 Unstable Monte Carlo Sampling
+### 8.5 Unstable Monte Carlo Sampling
 
 To investigate the effects of Monte Carlo sampling on variance stability, we consider a single-Gaussian model with the target distribution $N(0,1)$. 
 
@@ -716,7 +1052,7 @@ The sampled value $Z=3$ produces a large negative variance-update estimate, caus
 
 **Key Finding:** Even when the initial variance is close to the target, Monte Carlo sampling can produce large changes in variance. There is potential instability caused by sampling noise in the example; however, a single large update does not fully prove that the full Gaussian-mixture algorithm will diverge over repeated iterations. 
 
-### 7.6 Findings and Limitations
+### 8.6 Findings and Limitations
 
 Our analysis of IBW and MD variance-update methods revealed several findings about variance stability.
 
@@ -738,13 +1074,13 @@ Our analysis of IBW and MD variance-update methods revealed several findings abo
 The analysis of IBW and MD demonstrates that the two methods show different variance-stability properties. While IBW can reach exactly zero under certain conditions, MD preserves positivity for finite updates but may still produce extremely small or large variances. These findings demonstrate why additional assumptions and mathematical analysis are necessary to establish convergence and variance-boundedness guarantees for the full stochastic Gaussian-mixture algorithms. 
 
 ---
-## 8. Implementation and Numerical Experiments
+## 9. Implementation and Numerical Experiments
 
-### 8.1 Experimental Objectives
+### 9.1 Experimental Objectives
 
 After examining the variance update rules in Section 7, we implemented IBW and MD in Python to see how they behave when the gradients are estimated by Monte Carlo sampling. We focused on three factors: step size, batch size, and initial variance. We also compared the stationarity residuals of the two methods and tested them on a Gaussian mixture with two components.
 
-### 8.2 Experimental Setup
+### 9.2 Experimental Setup
 
 We started with a standard normal target and a single Gaussian approximation:
 
@@ -767,7 +1103,7 @@ Since the target mean and variance are known, we can directly examine how close 
 
 We used the same random seeds for both methods to make the comparison more consistent. In each experiment, we varied one factor while keeping the other settings fixed.
 
-### 8.3 Effects of Step Size
+### 9.3 Effects of Step Size
 
 We first compared the two methods at step sizes of 0.01, 0.05, and 0.10. The initial variance was fixed at 0.5, and the batch size was 16.
 
@@ -779,7 +1115,7 @@ At a step size of 0.01, neither method reached the target variance within 100 it
 
 Within the range we tested, increasing the step size helped both methods approach the target variance faster. This does not mean that a larger step size will always work better, as the examples in Section 7 illustrate.
 
-### 8.4 Effects of Batch Size
+### 9.4 Effects of Batch Size
 
 We then compared batch sizes of 4, 16, and 64, keeping the step size at 0.05 and the initial variance at 0.5. To measure variability across runs, we calculated the interquartile range (IQR) of the variance estimates at each iteration.
 
@@ -799,7 +1135,7 @@ The following table shows the IQR at iteration 10.
 
 Increasing the batch size reduced the variability for both methods. MD also had a smaller IQR than IBW at iteration 10 for all three batch sizes.
 
-### 8.5 Effects of Initial Variance
+### 9.5 Effects of Initial Variance
 
 Next, we changed the initial variance to 0.1, 0.5, and 2.0 to see how the methods behaved when starting below or above the target variance. The step size was fixed at 0.05, and the batch size was 16.
 
@@ -811,7 +1147,7 @@ Both methods approached the target variance of 1 from all three starting values.
 
 These results suggest that both methods can handle different initial variances under the experimental settings considered here.
 
-### 8.6 Stationarity Analysis
+### 9.6 Stationarity Analysis
 
 We also examined the joint stationarity residual. For the single-Gaussian model, the residual takes the following form:
 
@@ -843,7 +1179,7 @@ The time-averaged residual started at 4.2500 and decreased considerably for both
 
 The two curves in Figure 4 are almost identical. Although IBW approached the target variance faster in the previous experiments, we did not observe much difference in the stationarity performance of the two methods.
 
-### 8.7 Two-Component Gaussian Mixture Experiments
+### 9.7 Two-Component Gaussian Mixture Experiments
 
 Finally, we moved from a single Gaussian to a mixture with two components. The target distribution was an equal-weight Gaussian mixture:
 
@@ -880,7 +1216,7 @@ Both methods recovered the target parameters in all 50 runs. We did not observe 
 
 However, the maximum variance was higher for IBW than for MD (1.1525 compared with 1.0081). This indicates that IBW produced a larger temporary overshoot in these experiments. MD also had a slightly smaller median maximum parameter error.
 
-### 8.8 Findings and Limitations
+### 9.8 Findings and Limitations
 
 In our single-Gaussian experiments, IBW generally approached the target variance faster. MD showed less variability across runs at iteration 10 in the batch-size comparison and less variance overshoot in the two-component experiment. Both methods performed similarly in terms of stationarity and successfully recovered the mixture parameters.
 
@@ -888,7 +1224,7 @@ These conclusions are based on the settings we tested. We only considered one-di
 
 We cannot conclude that either method is stable for every step size, initial value, or target distribution. In particular, the absence of variance collapse in 50 runs does not rule out rare unstable updates. Further theoretical analysis is needed to establish general stochastic optimization guarantees.
 
-### 8.9 Python Implementation and Reproducibility
+### 9.9 Python Implementation and Reproducibility
 
 We used ChatGPT to help implement the two algorithms in Python and design the experiments.
 
@@ -900,7 +1236,7 @@ The code and experimental outputs are available in our [Python notebook](https:/
 
 ---
 
-## 9. Project Organization and Team Contributions
+## 10. Project Organization and Team Contributions
 
 The project is divided into two complementary parts.
 
@@ -930,7 +1266,7 @@ The results of Phase 2 will be incorporated into the final project documentation
 
 ---
 
-## 10. Planned Research Document Structure
+## 11. Planned Research Document Structure
 
 The final research document and project website will follow a consistent structure:
 
@@ -947,7 +1283,7 @@ Sections 1–5 establish the motivation and theoretical context. Sections 6–8 
 
 ---
 
-## 11. References
+## 12. References
 
 1. Petit-Talamon, M., Lambert, M., & Korba, A. (2025). **Variational Inference with Mixtures of Isotropic Gaussians.** *Advances in Neural Information Processing Systems (NeurIPS 2025).*  
    [arXiv:2506.13613](https://arxiv.org/abs/2506.13613)  
