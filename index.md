@@ -1258,6 +1258,19 @@ This phase is being undertaken by other project team members and includes:
 
 The results of Phase 2 will be incorporated into the final project documentation once they are available.
 
+
+### AI-Assisted Research Process
+
+**Theoretical Analysis (Route A)**
+
+ChatGPT and Gemini were used to assist in the development and verification of the theoretical analysis. ChatGPT helped explore mathematical approaches, including KL lower bounds, compactness of sublevel sets, coordinate transformations, and deterministic descent arguments. Gemini was used as an additional tool to cross-check the derivations and identify potential mathematical inconsistencies.
+
+The intermediate proof steps were also manually reviewed, with particular attention to gradient scaling factors, chain-rule calculations, and the assumptions required for the theoretical guarantees.
+
+During the research process, we found that the deterministic descent argument could not be directly extended to stochastic updates because unbiased gradient estimation alone does not guarantee trajectory stability. Through AI feedback and manual review, the analysis was refined by clarifying the IBW positivity condition, introducing a compact convex neighborhood, and exploring a first-exit-time localization strategy.
+
+Although AI tools helped improve the mathematical reasoning and identify gaps in the analysis, their suggestions were critically evaluated rather than accepted without verification. The full stochastic high-probability guarantee remains an open problem in our analysis.
+
 ---
 
 ## 11. Planned Research Document Structure
