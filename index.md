@@ -1300,6 +1300,30 @@ Sections 1–5 establish the motivation and theoretical context. Sections 6–8 
    [PMLR paper page](https://proceedings.mlr.press/v235/huix24a.html)  
    [arXiv:2406.04012](https://arxiv.org/abs/2406.04012)
 
+
+---
+
+## 13. AI-Assisted Research Workflow
+
+### 1. Problem Exploration & Literature Review
+- Used ChatGPT to clarify the research problem, explore mathematical approaches, and identify relevant academic literature.
+- Used AI to assist with reviewing and organizing papers, with interpretations cross-checked against original sources.
+
+### 2. Theoretical Analysis & Mathematical Verification
+- Used ChatGPT and Gemini to explore theoretical arguments, including KL lower bounds, compactness of sublevel sets, and descent analysis.
+- Manually reviewed intermediate derivations, assumptions, gradient scaling factors, and chain-rule calculations.
+
+### 3. GitHub Blog & Technical Documentation
+- Used AI to organize research ideas, structure the GitHub project blog, and improve technical documentation.
+- Used AI assistance for LaTeX formatting and mathematical expression presentation.
+
+### 4. Python Implementation & Experimental Design
+- Used ChatGPT to assist with Python implementation of the IBW and MD algorithms, debugging, and numerical experiment design.
+
+### 5. Verification & Human Oversight
+- Verified single-Gaussian updates through hand calculations and checked the two-component mixture score against its analytical expression.
+- Critically evaluated AI-generated suggestions rather than accepting them as established results. Final mathematical interpretations and conclusions remained the responsibility of the research team.
+
 ---
 
 ## Acknowledgment
