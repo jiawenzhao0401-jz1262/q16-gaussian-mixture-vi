@@ -1323,7 +1323,8 @@ Sections 1–5 establish the motivation and theoretical context. Sections 6–8 
 - Used AI assistance for LaTeX formatting and mathematical expression presentation.
 
 ### 4. Python Implementation & Experimental Design
-- Used ChatGPT to assist with Python implementation of the IBW and MD algorithms, debugging, and numerical experiment design.
+- Used ChatGPT and Codex to implement the IBW and MD algorithms in Python, design numerical experiments, and generate figures.
+- Shared simulation outputs with AI for further analysis and refined the experimental design through iterative feedback, including tracking variance changes throughout the optimization process.
 
 ### 5. Verification & Human Oversight
 - Verified single-Gaussian updates through hand calculations and checked the two-component mixture score against its analytical expression.
