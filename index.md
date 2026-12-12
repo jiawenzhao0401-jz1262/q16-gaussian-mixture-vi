@@ -1,6 +1,11 @@
+---
+layout: default
+title: Home
+---
+
 # Optimization Guarantees for Joint Mean–Variance Updates in Isotropic Gaussian-Mixture Variational Inference
 
-**STAT 588: Data Mining | Fall 2026**
+**STAT 588: Data Mining — Fall 2026**
 
 **Research project: Question 16**
 
